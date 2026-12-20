@@ -114,11 +114,12 @@
 
   /* ---------- דיבור ---------- */
   .center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: calc(var(--u)*1.6); text-align: center; }
-  .pulse { width: calc(var(--u)*17); height: calc(var(--u)*17); border-radius: 50%; display: grid; place-items: center;
-           background: var(--green); color: #fff; font-size: calc(var(--u)*6.5); flex: none; animation: pulse 1.6s ease-out infinite; }
+            gap: calc(var(--u)*2.2); text-align: center; }
+  .pulse { width: calc(var(--u)*13); height: calc(var(--u)*13); border-radius: 50%; display: grid; place-items: center;
+           background: var(--green); color: #fff; font-size: calc(var(--u)*5.2); flex: none; margin-top: calc(var(--u)*1.2);
+           animation: pulse 1.6s ease-out infinite; }
   .pulse.off { animation: none; background: #b5bcbd; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(23, 100, 83, .45); } 100% { box-shadow: 0 0 0 calc(var(--u)*5) rgba(23, 100, 83, 0); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(23, 100, 83, .4); } 100% { box-shadow: 0 0 0 calc(var(--u)*2.4) rgba(23, 100, 83, 0); } }
   .center p { margin: 0; font-weight: normal; font-size: calc(var(--u)*3); }
   .heard { min-height: 1.3em; font-size: calc(var(--u)*4.2); color: var(--ic2-fg); }
 
@@ -419,52 +420,131 @@
     </div>
   </section>
 
-  <!-- נגן -->
+  <!-- נגן: וידאו גדול (לא מסך מלא) + כפתור נפרד לכל פעולה -->
   <section class="view" id="player">
-    <aside>
-      <span data-ico="book"></span>
-      <div id="pWhat"></div>
-      <small id="pWho"></small>
-      <div class="note" id="pNote"></div>
-      <button class="vidbtn" id="pVideo" data-act="video" hidden><span data-ico="play"></span>צפה בווידאו</button>
-    </aside>
+    <div class="ptop">
+      <span class="ptitle"><b id="pWhat"></b><small id="pWho"></small></span>
+      <button id="pFav" class="favbtn" data-act="fav"></button>
+    </div>
+    <div class="pmid">
+      <div class="pstage">
+        <div class="pscreen" id="pscreen">
+          <div class="pposter" id="pposter"><span data-ico="book"></span></div>
+          <video id="vid" playsinline></video>
+          <div class="psrc" id="psrc"></div>
+          <div class="pvmsg" id="vmsg"></div>
+        </div>
+      </div>
+      <div class="pside">
+        <button class="sbtn" data-act="vol+"><i data-ico="volUp"></i><span>חזק יותר</span></button>
+        <button class="sbtn" data-act="vol-"><i data-ico="volDown"></i><span>חלש יותר</span></button>
+        <button class="sbtn" data-act="rew"><i data-ico="rew"></i><span>חצי דקה אחורה</span></button>
+      </div>
+    </div>
     <div class="bar"><span id="pNow">0:00</span><div class="track"><div class="fill" id="pFill"></div></div><span id="pLen">0:00</span></div>
-    <div class="ctrls">
-      <button data-act="vol-"><span data-ico="volDown"></span>חלש יותר</button>
-      <button data-act="rew"><span data-ico="rew"></span>חזור חצי דקה</button>
-      <button class="green" data-act="toggle" id="pToggle"></button>
-      <button data-act="fav" id="pFav"></button>
-      <button data-act="vol+"><span data-ico="volUp"></span>חזק יותר</button>
+    <div class="pbottom">
+      <button class="pbtn big green toggle" data-act="toggle" id="pToggle"></button>
+      <button class="pbtn slow" data-act="slow" id="pSlow"><i data-ico="slow"></i><span>לאט</span></button>
+      <div class="ccseg">
+        <span class="cclabel" id="ccLabel">כתוביות</span>
+        <div class="ccbtns">
+          <button class="pbtn" data-cc="he">עברית</button>
+          <button class="pbtn" data-cc="es">ספרדית</button>
+          <button class="pbtn" data-cc="off">בלי</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 <audio id="au" preload="none"></audio>
-<div id="vwrap">
-  <video id="vid" playsinline controls></video>
-  <div id="vmsg"></div>
-  <button id="vcc" data-act="vcc">כתוביות</button>
-  <button id="vfull" data-act="vfull">מסך מלא</button>
-  <button id="vclose" data-act="vclose"><span data-ico="back"></span>סגור</button>
-</div>
 <style>
-  #vwrap { position: fixed; inset: 0; z-index: 50; background: #000; display: none; align-items: center; justify-content: center; }
-  #vwrap.on { display: flex; }
-  #vid { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #vmsg { position: absolute; color: #fff; font-size: calc(var(--u)*2.2); text-align: center; padding: 0 calc(var(--u)*2); }
-  #vclose { position: absolute; top: calc(var(--u)*1.4); inset-inline-start: calc(var(--u)*1.4); z-index: 2;
-    display: flex; align-items: center; gap: .4em; background: #fff; color: #111; border: none; cursor: pointer;
-    border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.8); font-size: calc(var(--u)*1.8); font-weight: 700; }
-  #vclose svg { width: calc(var(--u)*2.2); height: calc(var(--u)*2.2); }
-  #vfull, #vcc { position: absolute; inset-inline-end: calc(var(--u)*1.4); z-index: 2;
-    background: rgba(255,255,255,.92); color: #111; border: none; cursor: pointer;
-    border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.8); font-size: calc(var(--u)*1.7); font-weight: 700; }
-  #vfull { top: calc(var(--u)*1.4); }
-  #vcc { top: calc(var(--u)*6); }
-  .vidbtn[hidden] { display: none; }
-  .vidbtn { display: inline-flex; align-items: center; gap: .4em; margin-top: calc(var(--u)*1.2);
-    background: #1f5fd6; color: #fff; border: none; cursor: pointer; align-self: flex-start;
-    border-radius: calc(var(--u)*1.1); padding: calc(var(--u)*.9) calc(var(--u)*1.6); font-size: calc(var(--u)*1.7); font-weight: 700; }
-  .vidbtn svg { width: calc(var(--u)*2); height: calc(var(--u)*2); }
+  #player { padding: calc(var(--u)*1.2) calc(var(--u)*2.6) calc(var(--u)*1.6); gap: calc(var(--u)*1.1); }
+  .ptop { flex: none; display: flex; align-items: center; gap: calc(var(--u)*1.8); }
+  .ptitle { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ptitle b { font-family: var(--display); font-size: calc(var(--u)*3.1); line-height: 1.1;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptitle small { font-weight: 400; font-size: calc(var(--u)*2.2); color: #5a6b74;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #player .bar { flex: none; font-size: calc(var(--u)*2.3); gap: calc(var(--u)*1.4); }
+  #player .track { height: calc(var(--u)*1.1); }
+
+  /* ----- כפתורי הנגן: שטוחים, מודרניים, מסגרת ברורה, צל רך ----- */
+  .sbtn, .pbtn, .favbtn { background: #fff; color: var(--ink); font-weight: 700;
+                 border: calc(var(--u)*.16) solid rgba(16,38,61,.22); border-radius: calc(var(--u)*1.6);
+                 box-shadow: 0 calc(var(--u)*.1) calc(var(--u)*.3) rgba(16,38,61,.06), 0 calc(var(--u)*.5) calc(var(--u)*1.3) rgba(16,38,61,.05);
+                 -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+                 transition: background .08s, border-color .08s, transform .08s; }
+  .sbtn:active, .pbtn:active, .favbtn:active { transform: scale(.97); background: #eef1f4; }
+  .sbtn svg, .pbtn svg, .favbtn svg { color: var(--ink); display: block; flex: none; }
+  .sbtn i, .pbtn i, .favbtn i, [class*="btn"] [data-ico] { display: flex; align-items: center; justify-content: center; flex: none; }
+  .sbtn.on, .pbtn.on, .favbtn.on { background: var(--dark); color: #fff; border-color: var(--dark); box-shadow: none; }
+  .sbtn.on svg, .pbtn.on svg { color: #fff; }
+  .sbtn:disabled, .pbtn:disabled { background: #ece8dc; border-color: var(--line); color: #9aa3ab; box-shadow: none; pointer-events: none; }
+  .sbtn:disabled svg, .pbtn:disabled svg { color: #9aa3ab; }
+
+  .favbtn { flex: none; height: calc(var(--u)*5.4); padding: 0 calc(var(--u)*2.2); gap: calc(var(--u)*1);
+            font-size: calc(var(--u)*2.3); }
+  .favbtn.on svg { color: var(--gold-soft); }
+  .favbtn svg { width: calc(var(--u)*2.5); height: calc(var(--u)*2.5); }
+
+  /* אזור אמצעי: חלון וידאו 16:9 גדול + טור כפתורים מרובעים בצד שמאל */
+  .pmid { flex: 1; min-height: 0; display: flex; gap: calc(var(--u)*1.8); }
+  .pside { flex: none; width: calc(var(--u)*10.5); display: flex; flex-direction: column; gap: calc(var(--u)*1.4); }
+  .sbtn { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: calc(var(--u)*.6); font-size: calc(var(--u)*2.1); line-height: 1.12; text-align: center; padding: calc(var(--u)*.5); }
+  .sbtn svg { width: calc(var(--u)*4.2); height: calc(var(--u)*4.2); }
+
+  .pstage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .pscreen { aspect-ratio: 16 / 9; height: 100%; width: auto; max-width: 100%; margin-inline: auto;
+             position: relative; background: #0b1a26; overflow: hidden; border-radius: calc(var(--u)*1.4);
+             box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2) rgba(15,45,71,.18);
+             display: grid; place-items: center; }
+  #vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
+  #player.vidmode #vid { display: block; }
+  #player.vidmode .pposter { display: none; }
+  .pposter { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold-soft);
+             background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.08), transparent 55%),
+                         linear-gradient(160deg, #1b4a70, #0f2d47 70%); }
+  .pposter svg { width: calc(var(--u)*9); height: calc(var(--u)*9); }
+  .psrc { position: absolute; top: calc(var(--u)*1.4); inset-inline-start: calc(var(--u)*1.4); display: flex;
+          align-items: center; gap: calc(var(--u)*.8); background: rgba(15,45,71,.8); color: #fff;
+          font-size: calc(var(--u)*1.9); font-weight: 600; padding: calc(var(--u)*.6) calc(var(--u)*1.4); border-radius: calc(var(--u)*1.1); }
+  .psrc svg { width: calc(var(--u)*2.2); height: calc(var(--u)*2.2); }
+  .pvmsg { position: absolute; inset-inline: calc(var(--u)*3); bottom: calc(var(--u)*2.2); text-align: center;
+           background: rgba(0,0,0,.72); color: #fff; font-size: calc(var(--u)*2.6); font-weight: 700;
+           padding: calc(var(--u)*1) calc(var(--u)*1.8); border-radius: calc(var(--u)*1); display: none; line-height: 1.3; }
+  .pvmsg.on { display: block; }
+
+  /* פס תחתון: עצור/המשך (גדול) + לאט + כתוביות */
+  .pbottom { flex: none; display: flex; align-items: stretch; gap: calc(var(--u)*1.6); height: calc(var(--u)*9.6); }
+  .pbtn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--u)*1.1);
+          font-size: calc(var(--u)*2.7); color: var(--ink); white-space: nowrap; overflow: hidden; padding: 0 calc(var(--u)*1.2); min-height: 0; }
+  .pbtn svg { width: calc(var(--u)*2.7); height: calc(var(--u)*2.7); }
+  .pbottom .toggle { flex: none; width: calc(var(--u)*30); font-size: calc(var(--u)*3.8); border: none;
+                     background: var(--green); color: #fff; box-shadow: 0 calc(var(--u)*.4) calc(var(--u)*1.2) rgba(16,38,61,.18); }
+  .pbottom .toggle.playing { background: var(--dark); }
+  .pbottom .toggle svg { color: #fff; width: calc(var(--u)*4); height: calc(var(--u)*4); }
+  .pbtn.slow { flex: none; width: calc(var(--u)*15); flex-direction: column; gap: calc(var(--u)*.5); font-size: calc(var(--u)*2.4); }
+  .pbtn.slow svg { width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); }
+  .ccseg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u)*.6); }
+  .cclabel { font-size: calc(var(--u)*2.1); font-weight: 700; color: #5a6b74; padding-inline-start: calc(var(--u)*.4); }
+  .ccbtns { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(var(--u)*1.2); }
+  .ccbtns .pbtn.on::before { content: "✓"; font-size: calc(var(--u)*2.4); color: var(--gold-soft); margin-inline-end: calc(var(--u)*.5); }
+
+  @media (orientation: portrait) {
+    .pmid { flex-direction: column; gap: calc(var(--u)*1.6); }
+    .pstage { order: -1; flex: none; width: 100%; }
+    .pscreen { height: auto; width: 100%; }
+    .pside { width: auto; flex: none; flex-direction: row; height: calc(var(--u)*15); gap: calc(var(--u)*1.4); }
+    .sbtn { flex: 1; font-size: calc(var(--u)*2.1); }
+    .sbtn svg { width: calc(var(--u)*3.8); height: calc(var(--u)*3.8); }
+    .pbottom { flex-wrap: wrap; height: auto; gap: calc(var(--u)*1.4); }
+    .pbottom .toggle { flex: 1; width: auto; height: calc(var(--u)*12); }
+    .pbtn.slow { height: calc(var(--u)*12); width: calc(var(--u)*18); }
+    .ccseg { flex: 1 1 100%; }
+    .ccbtns { height: calc(var(--u)*10); }
+    .ptitle b { font-size: calc(var(--u)*3.2); }
+  }
 </style>
 
 <script>
@@ -531,20 +611,28 @@ const khlBody = (text, from, rows) => ({
 });
 const khlMinutes = d => { if (!d || !/\d/.test(d)) return 0;
   const s = d.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); return Math.round(s / 60); };
+/* קריאת שדה סלחנית — שמות השדות שונים מעט בין נקודות הקצה של קול הלשון */
+const kf = (x, ...keys) => { for (const k of keys) { if (x[k] != null && x[k] !== '') return x[k]; } return undefined; };
 function khlAllowed(x) {
-  if (x.IsLocked) return false;
-  if (!x.HasAudio && !x.HasVideo) return false;                      // צריך שמע או וידאו לניגון
-  if (FAMILY.onlyHebrew && x.LanguageId && x.LanguageId !== 1) return false;
-  if (FAMILY.blockRavIds.includes(x.UserId)) return false;
-  const hay = (x.TitleHebrew || '') + ' ' + (x.UserNameHebrew || '');
+  if (x.IsLocked === true || x.Locked === true) return false;
+  const lang = kf(x, 'LanguageId', 'LangId', 'Language');
+  if (FAMILY.onlyHebrew && lang != null && lang !== 1 && lang !== '1') return false;
+  if (FAMILY.blockRavIds.includes(kf(x, 'UserId', 'RavId', 'UserID'))) return false;
+  const hay = (kf(x, 'TitleHebrew', 'Title', 'MainTopicHebrew') || '') + ' ' + (kf(x, 'UserNameHebrew', 'RavName', 'Rav') || '');
   if (FAMILY.blockWords.some(w => w && hay.includes(w))) return false;
   return true;
 }
 function khlToLesson(x) {
-  const l = { id: LESSONS.length, title: (x.TitleHebrew || x.MainTopicHebrew || 'שיעור').slice(0, 100),
-    by: x.UserNameHebrew || 'קול הלשון', rabbi: -1, topic: -1, minutes: khlMinutes(x.ShiurDuration),
-    audio: x.HasAudio ? kolAudio(+x.FileId) : null, fileId: +x.FileId, ravId: x.UserId,
-    lang: x.LanguageId, hasVideo: !!x.HasVideo };
+  const fileId = +(kf(x, 'FileId', 'FileID', 'ID', 'Id', 'ShiurId', 'FileNumber') || 0);
+  const hasVideo = !!kf(x, 'HasVideo', 'IsVideo', 'Video');
+  const hasAudioRaw = kf(x, 'HasAudio', 'IsAudio', 'Audio');
+  const hasAudio = hasAudioRaw == null ? !!fileId : !!hasAudioRaw;   // אם השדה חסר — נניח שיש שמע לפי המזהה
+  const l = { id: LESSONS.length,
+    title: String(kf(x, 'TitleHebrew', 'Title', 'MainTopicHebrew', 'ShiurName', 'Name') || 'שיעור').slice(0, 100),
+    by: String(kf(x, 'UserNameHebrew', 'RavName', 'RavNameHebrew', 'Rav', 'Lecturer') || 'קול הלשון').slice(0, 40),
+    rabbi: -1, topic: -1, minutes: khlMinutes(kf(x, 'ShiurDuration', 'Duration', 'Length', 'PlayTime')),
+    audio: hasAudio && fileId ? kolAudio(fileId) : null, fileId,
+    ravId: kf(x, 'UserId', 'RavId', 'UserID'), lang: kf(x, 'LanguageId', 'LangId', 'Language'), hasVideo };
   LESSONS.push(l); return l;
 }
 /* חיפוש לפי שם רב (מחזיר רבנים), ואז השיעורים של הרב — ממוינים מהחדש. */
@@ -590,6 +678,7 @@ const ICO = {
   home: svg('M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9'),
   back: svg('M4 12h16M14 6l6 6-6 6'),
   rew: svg('M3 4v6h6M3 10a9 9 0 1 1 1 7'),
+  slow: svg('M12 13a2 2 0 1 0 0-4M12 11 8.5 8.5M4.5 18.5a9 9 0 1 1 15 0'),
   volUp: svg('M3 9v6h4l5 4V5L7 9ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'),
   volDown: svg('M5 9v6h4l5 4V5L9 9ZM18 10a3 3 0 0 1 0 4'),
   del: svg('M9 5h11v14H9l-6-7ZM12 9.5l5 5M17 9.5l-5 5'),
@@ -614,7 +703,8 @@ let HOME_RABBIS = (() => { const v = store.get('homeRabbis', null);
   return Array.isArray(v) && v.length ? v.slice(0, 4) : RABBIS.slice(0, 4); })();
 const saveHomeRabbis = () => store.set('homeRabbis', HOME_RABBIS);
 const S = { scope: null, list: null, typed: '', cur: null, pos: 0, playing: false, timer: null,
-            volume: store.get('vol', 7), rec: null };
+            volume: store.get('vol', 7), rate: store.get('rate', 1), cc: store.get('cc', 'off'),
+            media: 'demo', seek: 0, rec: null };
 const lessonsOf = ids => ids.map(id => LESSONS[id]).filter(Boolean);
 const speaker = l => RABBIS[l.rabbi] ?? (l.by || (l.audio ? 'קול הלשון' : ''));
 const who = l => [speaker(l), l.minutes ? l.minutes + ' דקות' : ''].filter(Boolean).join(' · ');
@@ -808,7 +898,8 @@ function runSearch(q) {
       } catch (e) {
         st.items = [];
         st.error = (e && e.message) ? String(e.message) : 'שגיאה';
-        st.emptyMsg = `לא הצלחתי לחפש כרגע · ${st.error}`;
+        st.failed = true;
+        st.emptyMsg = 'החיפוש לא זמין כרגע';          // לא נופלים לדוגמה — מודיעים בבירור
       }
       st.loading = false; if (S.list === st) renderList();
     })();
@@ -959,137 +1050,123 @@ function stopListen() {
   const r = S.rec; S.rec = null; if (r) try { r.abort(); } catch {}
 }
 
-/* ===================== נגן =====================
-   שיעור עם כתובת שמע (audio) מתנגן באמת. שיעורי הדוגמה, שאין להם שמע, רק סופרים זמן. */
-const au = $('au');
+/* ===================== נגן אחוד =====================
+   מסך נגן אחד: אזור תצוגה גדול (וידאו לא-מסך-מלא או כריכה לשיעור שמע) + כפתור נפרד לכל פעולה.
+   שמע מתנגן ב-<audio>, וידאו ב-<video> בתוך האזור. שיעור דוגמה (בלי מדיה) רק סופר זמן. */
+const au = $('au'), vid = $('vid');
+let vidSeq = 0;
 const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
-const lenOf = () => S.cur.audio ? (isFinite(au.duration) ? au.duration : 0) : S.cur.minutes * 60;
+const media = () => S.media === 'video' ? vid : S.media === 'audio' ? au : null;
+const lenOf = () => { const m = media(); return m ? (isFinite(m.duration) ? m.duration : 0) : S.cur.minutes * 60; };
 function savePos() { const p = store.get('pos', {}); p[S.cur.id] = Math.floor(S.pos); store.set('pos', p); }
-function note(t, bad) { $('pNote').textContent = t; $('pNote').classList.toggle('bad', !!bad); }
+function pmsg(t) { const el = $('vmsg'); el.textContent = t || ''; el.classList.toggle('on', !!t); }
+const onAir = kind => S.media === kind && $('player').classList.contains('on');
+
 function openLesson(id) {
   const l = LESSONS[id];
   if (!l) return;
   store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 9));
-  if (!l.audio && l.hasVideo) return openVideo(l);      // וידאו בלבד — פותחים את נגן הווידאו
   go(() => {
     S.cur = l;
+    S.media = l.hasVideo ? 'video' : (l.audio ? 'audio' : 'demo');
     const saved = store.get('pos', {})[id] || 0;
-    S.pos = !l.audio && saved >= l.minutes * 60 - 5 ? 0 : saved;      // ממשיך מהמקום שבו הופסק
+    S.pos = (S.media === 'demo' && saved >= l.minutes * 60 - 5) ? 0 : saved;
+    S.seek = S.pos;
     $('pWhat').textContent = l.title; $('pWho').textContent = who(l);
-    if (l.audio) {
-      note('טוען את השיעור…');
-      S.seek = S.pos;                                   // קופצים למקום השמור כשהקובץ נטען
-      au.src = l.audio; au.volume = S.volume / 10;
-    } else {
-      au.removeAttribute('src'); au.load();
-      note('נגן להדגמה בלבד · ללא וידאו ושמע');
-    }
-    show('player'); play();
+    $('player').classList.toggle('vidmode', S.media === 'video');
+    const src = $('psrc');
+    src.className = 'psrc' + (l.source === 'yt' ? ' yt' : '');
+    src.innerHTML = l.source === 'yt' ? ICO.play + 'יוטיוב' : ICO.book + 'קול הלשון';
+    src.style.display = S.media === 'demo' ? 'none' : '';
+    au.pause(); au.removeAttribute('src'); vid.pause?.(); vid.removeAttribute('src');
+    pmsg(''); show('player');
+    if (S.media === 'video') { S.playing = true; startVideo(l); }
+    else if (S.media === 'audio') { au.src = l.audio; au.volume = S.volume / 10; au.playbackRate = S.rate; pmsg('טוען את השיעור…'); play(); }
+    else play();                                   // דוגמה: טיימר בלבד
+    renderPlayer();
   });
 }
+async function startVideo(l) {
+  const token = ++vidSeq;
+  pmsg('טוען וידאו…'); vid.volume = S.volume / 10; vid.playbackRate = S.rate;
+  let res = {};
+  try { res = await khlVideoSrc(l.fileId); } catch { res = { src: null, status: 'x' }; }
+  if (token !== vidSeq || !onAir('video')) return;                 // נסגר/הוחלף בינתיים
+  if (!res.src) { pmsg('אי אפשר לפתוח את הווידאו · קוד ' + res.status); S.playing = false; renderPlayer(); return; }
+  vid.src = res.src; applyCaptions(); vid.play?.().catch(() => {});
+}
 function renderPlayer() {
+  if (!S.cur) return;
   const len = lenOf();
   $('pNow').textContent = fmt(S.pos); $('pLen').textContent = len ? fmt(len) : '';
   $('pFill').style.width = (len ? Math.min(100, S.pos / len * 100) : 0) + '%';
-  $('pToggle').innerHTML = S.playing ? ICO.pause + 'עצירה' : ICO.play + 'הפעלה';
+  $('pToggle').innerHTML = S.playing ? ICO.pause + 'עצור' : ICO.play + (S.pos > 0 ? 'המשך' : 'הפעל');
+  $('pToggle').classList.toggle('playing', S.playing);
   const fav = store.get('favs', []).includes(S.cur.id);
   $('pFav').classList.toggle('on', fav);
-  $('pFav').innerHTML = ICO.star + (fav ? 'הסר מהאהובים' : 'הוסף לאהובים');
-  $('pVideo').hidden = !S.cur.hasVideo;
+  $('pFav').innerHTML = ICO.star + (fav ? 'אהוב ✓' : 'אהבתי');
+  $('pSlow').classList.toggle('on', S.rate === 0.75);
+  const ccOK = captionsAvailable();
+  document.querySelectorAll('#player [data-cc]').forEach(b => {
+    b.classList.toggle('on', ccOK && b.dataset.cc === S.cc); b.disabled = !ccOK;
+  });
+  $('ccLabel').textContent = ccOK ? 'כתוביות (תרגום)' : 'כתוביות — בשיעורי יוטיוב';
 }
+const captionsAvailable = () => S.media === 'video' && !!(vid.textTracks && vid.textTracks.length);
 function play() {
   S.playing = true; clearInterval(S.timer);
-  if (S.cur.audio) {
-    au.play().catch(e => { if (e.name === 'AbortError' || !S.cur?.audio) return;
-      S.playing = false; if (!au.error) note('לחץ על «הפעלה» כדי להתחיל'); renderPlayer(); });
-  } else S.timer = setInterval(() => {
-    S.pos = Math.min(S.pos + 1, S.cur.minutes * 60);
-    savePos();
-    if (S.pos >= S.cur.minutes * 60) pause();
-    renderPlayer();
+  const m = media();
+  if (m) m.play?.().catch(e => { if (e.name === 'AbortError') return; S.playing = false; renderPlayer(); });
+  else S.timer = setInterval(() => {
+    S.pos = Math.min(S.pos + 1, S.cur.minutes * 60); savePos();
+    if (S.pos >= S.cur.minutes * 60) pause(); renderPlayer();
   }, 1000);
   renderPlayer();
 }
-function pause() { if (!S.cur) return; S.playing = false; clearInterval(S.timer); if (S.cur.audio) au.pause(); renderPlayer(); }
+function pause() { if (!S.cur) return; S.playing = false; clearInterval(S.timer); media()?.pause?.(); renderPlayer(); }
 function rewind() {
   S.pos = Math.max(0, S.pos - 30);
-  if (S.cur.audio) { if (au.readyState) au.currentTime = S.pos; else S.seek = S.pos; }
+  const m = media(); if (m) { if (m.readyState) m.currentTime = S.pos; else S.seek = S.pos; }
   savePos(); renderPlayer();
 }
 function setVolume(d) {
   S.volume = Math.max(0, Math.min(10, S.volume + d)); store.set('vol', S.volume);
-  au.volume = S.volume / 10;
+  au.volume = S.volume / 10; try { vid.volume = S.volume / 10; } catch {}
 }
-const onAir = () => S.cur?.audio && $('player').classList.contains('on');
-au.addEventListener('loadedmetadata', () => { if (!onAir()) return;
-  if (S.seek && S.seek < au.duration - 5) au.currentTime = S.seek; else if (S.seek) S.pos = 0;
-  S.seek = 0; renderPlayer(); });
-au.addEventListener('playing', () => { if (onAir()) note(/kolhalashon\.com\//.test(S.cur.audio) ? 'שמע מקול הלשון' : 'קובץ שמע לבדיקה'); });
-au.addEventListener('waiting', () => { if (onAir()) note('טוען את השיעור…'); });
-au.addEventListener('timeupdate', () => { if (!onAir() || S.seek) return;
-  const sec = Math.floor(au.currentTime), changed = sec !== Math.floor(S.pos);
-  S.pos = au.currentTime; if (changed) { savePos(); renderPlayer(); } });
-au.addEventListener('ended', () => { if (!onAir()) return; S.pos = 0; savePos(); pause(); });
-au.addEventListener('error', () => { if (!onAir() || !au.getAttribute('src')) return;
-  S.playing = false; note('אי אפשר לנגן את השיעור הזה כרגע', true); renderPlayer(); });
+function setRate(r) { S.rate = r; store.set('rate', r); au.playbackRate = r; try { vid.playbackRate = r; } catch {} renderPlayer(); }
+function setCaptions(mode) { S.cc = mode; store.set('cc', mode); applyCaptions(); renderPlayer(); }
+function applyCaptions() {
+  const tt = vid.textTracks || [];
+  for (let i = 0; i < tt.length; i++) {
+    const lang = (tt[i].language || '').toLowerCase();
+    const want = S.cc !== 'off' && (lang.startsWith(S.cc) || (S.cc === 'he' && /iw|heb/.test(lang)));
+    tt[i].mode = want ? 'showing' : 'disabled';
+  }
+}
 function toggleFav() {
   let f = store.get('favs', []);
   f = f.includes(S.cur.id) ? f.filter(x => x !== S.cur.id) : [S.cur.id, ...f];
   store.set('favs', f); renderPlayer();
 }
-
-/* ===================== נגן וידאו (שכבה מעל הכול) ===================== */
-let vidSeq = 0;
-async function openVideo(l) {
-  if (!l) return;
-  pause();                                        // עוצרים שמע אם מתנגן
-  const vid = $('vid');
-  $('vwrap').classList.add('on');
-  applyCaptions();                                // מעדכן את תווית כפתור הכתוביות
-  $('vmsg').style.display = ''; $('vmsg').textContent = 'טוען וידאו…';
-  vid.removeAttribute('src'); vid.load?.();
-  const token = ++vidSeq;
-  let res = {};
-  try { res = await khlVideoSrc(l.fileId); } catch { res = { src: null, status: 'x' }; }
-  if (token !== vidSeq || !$('vwrap').classList.contains('on')) return;   // נסגר/הוחלף בינתיים
-  if (!res.src) { $('vmsg').textContent = 'אין כתובת וידאו · קוד ' + res.status; return; }
-  $('vmsg').style.display = 'none';
-  vid.src = res.src; vid.volume = S.volume / 10; vid.play?.().catch(() => {});
+/* אירועי מדיה — זהים ל-<audio> ול-<video>, לפי מי שפעיל כרגע */
+function wireMedia(el, kind) {
+  el.addEventListener('loadedmetadata', () => { if (!onAir(kind)) return;
+    if (S.seek && isFinite(el.duration) && S.seek < el.duration - 5) el.currentTime = S.seek;
+    else if (S.seek) S.pos = 0;
+    S.seek = 0; el.playbackRate = S.rate; if (kind === 'video') applyCaptions(); renderPlayer(); });
+  el.addEventListener('playing', () => { if (onAir(kind)) { pmsg(''); renderPlayer(); } });
+  el.addEventListener('waiting', () => { if (onAir(kind)) pmsg(kind === 'video' ? 'טוען וידאו…' : 'טוען את השיעור…'); });
+  el.addEventListener('timeupdate', () => { if (!onAir(kind) || S.seek) return;
+    const changed = Math.floor(el.currentTime) !== Math.floor(S.pos);
+    S.pos = el.currentTime; if (changed) { savePos(); renderPlayer(); } });
+  el.addEventListener('ended', () => { if (!onAir(kind)) return; S.pos = 0; savePos(); pause(); });
+  el.addEventListener('error', () => { if (!onAir(kind) || !el.getAttribute('src')) return;
+    S.playing = false;
+    pmsg(kind === 'video' ? ('שגיאת וידאו · קוד ' + (el.error ? el.error.code : '?')) : 'אי אפשר לנגן את השיעור הזה כרגע');
+    renderPlayer(); });
 }
-/* אבחון: אם הווידאו לא מתנגן, מראים את הקוד כדי שאפשר יהיה לדווח. */
-$('vid').addEventListener('error', () => {
-  if (!$('vwrap').classList.contains('on')) return;
-  const e = $('vid').error;
-  $('vmsg').style.display = ''; $('vmsg').textContent = 'שגיאת וידאו · קוד ' + (e ? e.code : '?');
-});
-$('vid').addEventListener('playing', () => { $('vmsg').style.display = 'none'; });
-
-/* כתוביות בווידאו: עברית / ספרדית / בלי. פועל על שיעורים שיש בהם מסלול כתוביות
-   (כתוביות משלנו יתווספו בהמשך). הכפתור זוכר את הבחירה ומחיל אותה על כל וידאו. */
-const CC_ORDER = ['off', 'he', 'es'];
-const CC_LABEL = { off: 'כתוביות: בלי', he: 'כתוביות: עברית', es: 'כתוביות: ספרדית' };
-function applyCaptions() {
-  const tt = $('vid').textTracks || [];
-  const mode = store.get('cc', 'off');
-  for (let i = 0; i < tt.length; i++) {
-    const lang = (tt[i].language || '').toLowerCase();
-    const want = mode !== 'off' && (lang.startsWith(mode) || (mode === 'he' && /iw|heb/.test(lang)));
-    tt[i].mode = want ? 'showing' : 'disabled';
-  }
-  $('vcc').textContent = CC_LABEL[mode] || CC_LABEL.off;
-}
-function cycleCaptions() {
-  const cur = store.get('cc', 'off');
-  store.set('cc', CC_ORDER[(CC_ORDER.indexOf(cur) + 1) % CC_ORDER.length]);
-  applyCaptions();
-}
-$('vid').addEventListener('loadedmetadata', applyCaptions);
-function closeVideo() {
-  vidSeq++;                                        // מבטל טעינה שעדיין רצה
-  const vid = $('vid'); vid.pause?.(); vid.removeAttribute('src'); vid.load?.();
-  $('vwrap').classList.remove('on');
-}
+wireMedia(au, 'audio'); wireMedia(vid, 'video');
 
 /* ===================== לחיצות ===================== */
 const ACT = {
@@ -1116,12 +1193,9 @@ const ACT = {
   toggle: () => S.playing ? pause() : play(),
   rew: rewind,
   fav: toggleFav,
-  video: () => openVideo(S.cur),
-  vclose: closeVideo,
-  vfull: () => { const v = $('vid'); (v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); },
-  vcc: cycleCaptions,
   'vol+': () => setVolume(1),
   'vol-': () => setVolume(-1),
+  slow: () => setRate(S.rate === 1 ? 0.75 : 1),   // לאט / רגיל – כפתור אחד
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1135,6 +1209,8 @@ document.addEventListener('click', e => {
   else if (d.smove) moveHomeRabbi(...d.smove.split(':').map(Number));
   else if (d.sremove) removeHomeRabbi(+d.sremove);
   else if (d.sadd) addHomeRabbi(d.sadd);
+  else if (d.cc) setCaptions(d.cc);                      // כתוביות: עברית / ספרדית / בלי
+  else if (d.rate) setRate(+d.rate);                     // מהירות: לאט / רגיל
   else if (d.rabbi) { const i = +d.rabbi;
     if (khlOn()) runSearch(RABBIS[i]);                    // "אולי התכוונת" / בחירת רב — לפי אינדקס
     else openList(LESSONS.filter(l => l.rabbi === i), RABBIS[i], 'אין עדיין שיעורים לרב הזה', i); }
