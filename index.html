@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>השיעורים שלי</title>
+<meta name="claude:search" content="אב-טיפוס של ממשק טאבלט פשוט בעברית לצפייה בשיעורי תורה, עם כפתורים גדולים: שיעורים לסבא, שיעורים לסבתא, חיפוש בדיבור, מקלדת עברית גדולה, בחירת רב או נושא, רשימת שיעורים ונגן הדגמה. A large-button Hebrew kiosk interface prototype for browsing and playing Torah lessons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --u: min(1vw, 1.6vh);            /* יחידת מידה אחת – כל המסך מתכווץ ומתרחב לפי גודל הטאבלט */
+    --bg: #faf8f1; --ink: #16384e; --head: #15384e; --head-btn: #254d62;
+    --gold: #d5b465; --gold-soft: #ebcf8e; --line: #d9e2e4;
+    --green: #176453; --blue: #225778;
+    --ic-bg: #e4eff5; --ic-fg: #235479; --ic2-bg: #fbefcf; --ic2-fg: #885b0e;
+    --cream: #f7ecd2; --cream-line: #d6bb80; --dark: #183e56;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font: bold calc(var(--u)*3) Arial, "Noto Sans Hebrew", sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  svg { width: 1.35em; height: 1.35em; flex: none; display: block; }
+  button {
+    font: inherit; color: inherit; cursor: pointer; min-width: 0; min-height: 0;
+    display: flex; align-items: center; justify-content: center; gap: calc(var(--u)*1.6);
+    background: #fff; border: calc(var(--u)*.22) solid var(--line); border-radius: calc(var(--u)*2);
+    box-shadow: 0 calc(var(--u)*.4) rgba(24, 59, 80, .1); padding: 0 calc(var(--u)*2.4);
+    transition: transform .08s;
+  }
+  button:active { transform: scale(.97); border-color: #af8839; }
+  button[disabled] { opacity: .3; pointer-events: none; }
+  i { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%;
+      background: var(--ic-bg); color: var(--ic-fg); flex: none; font-style: normal; }
+  i.gold { background: var(--ic2-bg); color: var(--ic2-fg); }
+  i.dark { background: var(--dark); color: #fff; }
+  small { display: block; font-size: .7em; font-weight: normal; margin-top: .25em;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .green, .blue { color: #fff; border-color: transparent; }
+  .green { background: var(--green); } .blue { background: var(--blue); }
+  .green i, .blue i { color: #fff; background: rgba(255, 255, 255, .16); }
+
+  /* ---------- כותרת עליונה קבועה ---------- */
+  header { flex: none; height: calc(var(--u)*8); display: flex; align-items: center; gap: calc(var(--u)*1.4);
+           padding: 0 calc(var(--u)*3.5); background: var(--head); color: #fff;
+           border-bottom: calc(var(--u)*.45) solid var(--gold); font-size: calc(var(--u)*3.4); }
+  header > svg { color: var(--gold-soft); }
+  header .sp { flex: 1; }
+  header button { height: calc(var(--u)*5.6); padding: 0 calc(var(--u)*2.2); gap: calc(var(--u)*1);
+                  background: var(--head-btn); border-color: #3b657b; color: #fff; box-shadow: none;
+                  font-size: calc(var(--u)*2.6); border-radius: calc(var(--u)*1.6); }
+
+  /* ---------- מסכים ---------- */
+  main { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; flex-direction: column;
+          padding: calc(var(--u)*1.8) calc(var(--u)*3.5) calc(var(--u)*2.2); gap: calc(var(--u)*1.6); }
+  .view.on { display: flex; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  h1 { flex: none; margin: 0; text-align: center; font-size: calc(var(--u)*3.8); line-height: 1.2;
+       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(var(--u)*1.6); }
+  .tile { justify-content: flex-start; text-align: right; padding-inline: calc(var(--u)*4); gap: calc(var(--u)*2.4);
+          font-size: calc(var(--u)*3.8); line-height: 1.15; }
+
+  .bottom { flex: none; height: calc(var(--u)*9); display: grid; grid-template-columns: 2fr 1fr 1fr; gap: calc(var(--u)*1.6); }
+  .bottom button { justify-content: flex-start; text-align: right; font-size: calc(var(--u)*2.8); line-height: 1.1; }
+  .resume { background: var(--cream); border-color: var(--cream-line); }
+  .resume span { min-width: 0; }
+  .resume.empty { opacity: .55; }
+
+  /* ---------- רשימת שיעורים ---------- */
+  .list { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, 1fr); gap: calc(var(--u)*1.4); }
+  .lesson { justify-content: flex-start; text-align: right; gap: calc(var(--u)*2.4); padding-inline: calc(var(--u)*3);
+            font-size: calc(var(--u)*3.5); }
+  .lesson span { min-width: 0; flex: 1; }
+  .lesson b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pager { flex: none; height: calc(var(--u)*8); display: flex; justify-content: center; align-items: stretch; gap: calc(var(--u)*1.6); }
+  .pager button { font-size: calc(var(--u)*2.8); padding: 0 calc(var(--u)*3.5); }
+  .pager em { align-self: center; font-style: normal; font-size: calc(var(--u)*2.5); font-weight: normal; min-width: 8em; text-align: center; }
+  .none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: calc(var(--u)*3); text-align: center; font-size: calc(var(--u)*3.8); }
+  .row { display: flex; gap: calc(var(--u)*2); justify-content: center; }
+  .row button { height: calc(var(--u)*9); font-size: calc(var(--u)*3); padding: 0 calc(var(--u)*3.5); }
+
+  /* ---------- מקלדת ---------- */
+  .chips { flex: none; height: calc(var(--u)*6.5); display: flex; gap: calc(var(--u)*1.4); }
+  .chips button { flex: 1; font-size: calc(var(--u)*2.9); }
+  .typed { flex: none; height: calc(var(--u)*9); background: #fff; border: calc(var(--u)*.4) solid var(--blue);
+           border-radius: calc(var(--u)*2); display: flex; align-items: center; padding: 0 calc(var(--u)*3);
+           font-size: calc(var(--u)*4.6); overflow: hidden; white-space: nowrap; }
+  .typed.empty { color: #8a98a0; font-weight: normal; font-size: calc(var(--u)*3.3); }
+  .caret { width: calc(var(--u)*.45); height: 60%; background: var(--blue); margin-inline-start: calc(var(--u)*.6);
+           animation: blink 1s steps(2) infinite; flex: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .keys { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, 1fr); gap: calc(var(--u)*1.1); }
+  .krow { min-height: 0; display: grid; grid-template-columns: repeat(9, 1fr); gap: calc(var(--u)*1.1); }
+  .krow.last { grid-template-columns: 2fr 2fr 3fr 3fr; }
+  .key { padding: 0; font-size: calc(var(--u)*4.6); line-height: 1; border-radius: calc(var(--u)*1.5); }
+  .key.fn { font-size: calc(var(--u)*2.9); background: #eef3f4; }
+  .key.del { background: #fbe9e6; color: #a5372b; border-color: #ecc4be; }
+  .key.go { font-size: calc(var(--u)*3.4); }
+
+  /* ---------- דיבור ---------- */
+  .center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: calc(var(--u)*1.6); text-align: center; }
+  .pulse { width: calc(var(--u)*17); height: calc(var(--u)*17); border-radius: 50%; display: grid; place-items: center;
+           background: var(--green); color: #fff; font-size: calc(var(--u)*6.5); flex: none; animation: pulse 1.6s ease-out infinite; }
+  .pulse.off { animation: none; background: #b5bcbd; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(23, 100, 83, .45); } 100% { box-shadow: 0 0 0 calc(var(--u)*5) rgba(23, 100, 83, 0); } }
+  .center p { margin: 0; font-weight: normal; font-size: calc(var(--u)*3); }
+  .heard { min-height: 1.3em; font-size: calc(var(--u)*4.2); color: var(--ic2-fg); }
+
+  /* ---------- נגן ---------- */
+  aside { flex: 1; min-height: 0; background: #14364a; color: #fff; border-radius: calc(var(--u)*2.4);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u)*1);
+          text-align: center; padding: calc(var(--u)*2); font-size: calc(var(--u)*4.4); line-height: 1.15; }
+  aside > svg { color: #e6c886; font-size: calc(var(--u)*6); }
+  aside small { white-space: normal; }
+  aside .note { opacity: .7; font-size: calc(var(--u)*2.1); font-weight: normal; }
+  aside .note.bad { opacity: 1; font-weight: bold; }
+  .bar { flex: none; display: flex; align-items: center; gap: calc(var(--u)*2); direction: ltr;
+         font-size: calc(var(--u)*2.7); font-variant-numeric: tabular-nums; }
+  .track { flex: 1; height: calc(var(--u)*1.6); background: #dfe7e6; border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--green); border-radius: 99px; }
+  .ctrls { flex: none; height: calc(var(--u)*11); display: grid; grid-template-columns: 1fr 1.15fr 1.5fr 1.3fr 1fr;
+           gap: calc(var(--u)*1.4); direction: ltr; }
+  .ctrls button { direction: rtl; font-size: calc(var(--u)*2.7); line-height: 1.1; padding: 0 calc(var(--u)*1.4); gap: calc(var(--u)*1.2); }
+  .ctrls .green { font-size: calc(var(--u)*3.6); }
+  .ctrls .on { background: var(--cream); border-color: var(--cream-line); }
+
+  /* ===== אפשרות 3 – שילוב. הרעיון: כריכת ספר כחולה עם הטבעת זהב, אות ספרים עברית לכותרות,
+     ומסך ראשי שבו הכול גלוי: דיבור גדול בצד, הרשימות של סבא וסבתא, והרבנים בשמם. ===== */
+  :root {
+    color-scheme: light;
+    --bg: #f3f0e8; --ink: #10263d; --head: #0f2d47; --head-btn: #1d4262;
+    --gold: #c8a04a; --gold-soft: #e6ca86; --line: #dcd6c6;
+    --green: #1b6b57; --blue: #1f5a85; --cream: #f6ecd0; --cream-line: #d3b56c; --dark: #0f2d47;
+    --ic-bg: #e3edf4; --ic-fg: #1f5a85; --ic2-bg: #f8ecc9; --ic2-fg: #8a6412;
+    --display: "Frank Ruhl Libre", "David Libre", "Times New Roman", serif;
+    --body: "Heebo", "Assistant", Arial, sans-serif;
+  }
+  body { font-family: var(--body); font-weight: 700; }
+  button { box-shadow: 0 calc(var(--u)*.35) calc(var(--u)*1) rgba(16, 38, 61, .09); }
+  header { font-family: var(--display); font-size: calc(var(--u)*4.1); letter-spacing: .01em;
+           box-shadow: 0 calc(var(--u)*.35) 0 var(--head), 0 calc(var(--u)*.55) 0 var(--gold); z-index: 1; }
+  header button { font-family: var(--body); }
+  h1 { font-family: var(--display); font-size: calc(var(--u)*4.3); text-wrap: balance; }
+  .view { padding-top: calc(var(--u)*2.4); }
+
+  .hc { flex: 1; min-height: 0; display: grid; grid-template-columns: 30fr 70fr; gap: calc(var(--u)*1.8); }
+  .hc-side { display: grid; grid-template-rows: 1fr calc(var(--u)*11); gap: calc(var(--u)*1.6); min-height: 0; }
+  .hero { flex-direction: column; gap: calc(var(--u)*1.2); color: #fff; border-color: transparent;
+          background: linear-gradient(165deg, #25907a, var(--green) 55%, #114a3c);
+          font-size: calc(var(--u)*4.3); box-shadow: 0 calc(var(--u)*.8) calc(var(--u)*2) rgba(17, 74, 60, .35); }
+  .hero .ring { width: calc(var(--u)*13); height: calc(var(--u)*13); border-radius: 50%; display: grid; place-items: center;
+                background: rgba(255, 255, 255, .14); border: calc(var(--u)*.3) solid rgba(255, 255, 255, .4);
+                font-size: calc(var(--u)*5.6); }
+  .hero small { font-size: calc(var(--u)*2.3); opacity: .92; margin: 0; }
+  .write { justify-content: flex-start; text-align: right; font-size: calc(var(--u)*3.5); gap: calc(var(--u)*2); padding-inline: calc(var(--u)*2.6); }
+
+  .hc-main { display: grid; grid-template-rows: 1.15fr 1fr .85fr; gap: calc(var(--u)*1.6); min-height: 0; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*1.6); min-height: 0; }
+  .spine { justify-content: flex-start; text-align: right; gap: calc(var(--u)*2.2); padding-inline: calc(var(--u)*3);
+           background: var(--head); color: #fff; border: calc(var(--u)*.3) solid var(--gold);
+           font-family: var(--display); font-size: calc(var(--u)*4.3); line-height: 1.1;
+           box-shadow: inset 0 0 0 calc(var(--u)*.5) var(--head), inset 0 0 0 calc(var(--u)*.62) rgba(200, 160, 74, .55),
+                       0 calc(var(--u)*.5) calc(var(--u)*1.4) rgba(15, 45, 71, .3); }
+  .spine i { background: rgba(200, 160, 74, .18); color: var(--gold-soft); }
+  .spine small { font-family: var(--body); color: var(--gold-soft); font-size: .52em; }
+  .rab { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u)*1.4); min-height: 0; }
+  .rab button { flex-direction: column; gap: calc(var(--u)*.7); padding: 0 calc(var(--u)*.8); text-align: center;
+                font-size: calc(var(--u)*2.45); line-height: 1.12; }
+  .rab i { font-size: calc(var(--u)*2.3); }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u)*1.4); min-height: 0; }
+  .trio button { justify-content: flex-start; text-align: right; font-size: calc(var(--u)*2.8); line-height: 1.1;
+                 gap: calc(var(--u)*1.4); padding-inline: calc(var(--u)*2); }
+  #home > .resume { flex: none; height: calc(var(--u)*8); justify-content: flex-start; text-align: right; font-size: calc(var(--u)*2.9); }
+
+  .lesson { font-size: calc(var(--u)*3.7); }
+  .lesson i { font-size: calc(var(--u)*3.6); }
+  aside { background: radial-gradient(ellipse at 50% 15%, #1b4a70, var(--head) 70%); border: calc(var(--u)*.3) solid var(--gold);
+          box-shadow: inset 0 0 0 calc(var(--u)*.5) var(--head), inset 0 0 0 calc(var(--u)*.62) rgba(200, 160, 74, .5); }
+  aside #pWhat { font-family: var(--display); font-size: calc(var(--u)*5.2); max-width: 100%;
+                 display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  aside > svg { color: var(--gold-soft); }
+  .ctrls { height: calc(var(--u)*12.5); }
+  .ctrls button { flex-direction: column; gap: calc(var(--u)*.6); }
+  .ctrls button svg { font-size: calc(var(--u)*3.4); }
+  .ctrls .green { flex-direction: row; gap: calc(var(--u)*1.6); font-size: calc(var(--u)*4); }
+  .pulse { background: linear-gradient(165deg, #25907a, var(--green) 55%, #114a3c); }
+  .hc { grid-template-columns: 33fr 67fr; }
+  .hero { font-size: calc(var(--u)*3.6); white-space: nowrap; }
+  .write { font-size: calc(var(--u)*2.9); white-space: nowrap; gap: calc(var(--u)*1.4); padding-inline: calc(var(--u)*2); }
+  .write i { font-size: calc(var(--u)*2.4); }
+  .chips button { white-space: nowrap; font-size: calc(var(--u)*2.6); }
+  .key.go { white-space: nowrap; font-size: calc(var(--u)*3); }
+  .key.fn { white-space: nowrap; font-size: calc(var(--u)*2.6); }
+  .hero { font-size: calc(var(--u)*4.6); gap: calc(var(--u)*1); line-height: 1.1; }
+  .hero .ring { width: calc(var(--u)*13.5); height: calc(var(--u)*13.5); font-size: calc(var(--u)*6.2);
+                background: #fff; color: var(--green); border: 0; animation: invite 2.4s ease-out infinite; }
+  @keyframes invite { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); } 70%, 100% { box-shadow: 0 0 0 calc(var(--u)*3.2) rgba(255, 255, 255, 0); } }
+  .hero small { font-size: calc(var(--u)*2.5); }
+  button:focus-visible { outline: calc(var(--u)*.4) solid var(--gold); outline-offset: calc(var(--u)*.3); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <span data-ico="book" id="logo"></span>השיעורים שלי
+  <span class="sp"></span>
+  <button id="backBtn" data-act="back"><span data-ico="back"></span>חזרה</button>
+  <button id="homeBtn" data-act="home"><span data-ico="home"></span>מסך ראשי</button>
+</header>
+
+<main>
+  <!-- מסך ראשי -->
+  <section class="view on" id="home">
+    <div class="hc">
+      <div class="hc-side">
+        <button class="hero" data-act="listen"><span class="ring" data-ico="mic"></span>לחץ ודבר<small>ואמור מה אתה מחפש</small></button>
+        <button class="write blue" data-act="type"><i data-ico="search"></i>חיפוש בכתיבה</button>
+      </div>
+      <div class="hc-main">
+        <div class="duo">
+          <button class="spine" data-act="saba"><i data-ico="book"></i><span>שיעורים לסבא<small id="nSaba"></small></span></button>
+          <button class="spine" data-act="savta"><i data-ico="book"></i><span>שיעורים לסבתא<small id="nSavta"></small></span></button>
+        </div>
+        <div class="rab" id="homeRabbis"></div>
+        <div class="trio">
+          <button data-act="topics"><i class="gold" data-ico="book"></i>נושאים</button>
+          <button data-act="favs"><i class="gold" data-ico="star"></i>שיעורים אהובים</button>
+          <button data-act="recent"><i data-ico="clock"></i>שמעתי לאחרונה</button>
+        </div>
+      </div>
+    </div>
+    <button class="resume" id="resumeBtn" data-act="resume"></button>
+  </section>
+
+  <!-- בחירת רב / נושא -->
+  <section class="view" id="choose">
+    <h1 id="chooseTitle"></h1>
+    <div class="grid" id="chooseGrid"></div>
+  </section>
+
+  <!-- רשימת שיעורים -->
+  <section class="view" id="results">
+    <h1 id="resTitle"></h1>
+    <div class="list" id="list"></div>
+    <div class="none" id="none"></div>
+    <div class="pager" id="pager">
+      <button data-act="prev" id="prev">הקודם</button>
+      <em id="pageNo"></em>
+      <button data-act="next" id="next">עוד שיעורים</button>
+      <button data-act="type-scope" id="scopeBtn"><span data-ico="search"></span>חיפוש אצל הרב</button>
+    </div>
+  </section>
+
+  <!-- מקלדת -->
+  <section class="view" id="type">
+    <div class="chips" id="chips"></div>
+    <div class="typed" id="typed"></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <!-- דיבור -->
+  <section class="view" id="listen">
+    <h1>חיפוש בדיבור</h1>
+    <div class="center">
+      <div class="pulse" id="pulse"><span data-ico="mic"></span></div>
+      <div id="listenTitle">אני מקשיב…</div>
+      <p id="listenHint"></p>
+      <div class="heard" id="heard"></div>
+      <div class="row" id="listenBtns"></div>
+    </div>
+  </section>
+
+  <!-- נגן -->
+  <section class="view" id="player">
+    <aside>
+      <span data-ico="book"></span>
+      <div id="pWhat"></div>
+      <small id="pWho"></small>
+      <div class="note" id="pNote"></div>
+      <button class="vidbtn" id="pVideo" data-act="video" hidden><span data-ico="play"></span>צפה בווידאו</button>
+    </aside>
+    <div class="bar"><span id="pNow">0:00</span><div class="track"><div class="fill" id="pFill"></div></div><span id="pLen">0:00</span></div>
+    <div class="ctrls">
+      <button data-act="vol-"><span data-ico="volDown"></span>חלש יותר</button>
+      <button data-act="rew"><span data-ico="rew"></span>חזור חצי דקה</button>
+      <button class="green" data-act="toggle" id="pToggle"></button>
+      <button data-act="fav" id="pFav"></button>
+      <button data-act="vol+"><span data-ico="volUp"></span>חזק יותר</button>
+    </div>
+  </section>
+</main>
+<audio id="au" preload="none"></audio>
+<div id="vwrap">
+  <video id="vid" playsinline controls></video>
+  <div id="vmsg"></div>
+  <button id="vcc" data-act="vcc">כתוביות</button>
+  <button id="vfull" data-act="vfull">מסך מלא</button>
+  <button id="vclose" data-act="vclose"><span data-ico="back"></span>סגור</button>
+</div>
+<style>
+  #vwrap { position: fixed; inset: 0; z-index: 50; background: #000; display: none; align-items: center; justify-content: center; }
+  #vwrap.on { display: flex; }
+  #vid { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #vmsg { position: absolute; color: #fff; font-size: calc(var(--u)*2.2); text-align: center; padding: 0 calc(var(--u)*2); }
+  #vclose { position: absolute; top: calc(var(--u)*1.4); inset-inline-start: calc(var(--u)*1.4); z-index: 2;
+    display: flex; align-items: center; gap: .4em; background: #fff; color: #111; border: none; cursor: pointer;
+    border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.8); font-size: calc(var(--u)*1.8); font-weight: 700; }
+  #vclose svg { width: calc(var(--u)*2.2); height: calc(var(--u)*2.2); }
+  #vfull, #vcc { position: absolute; inset-inline-end: calc(var(--u)*1.4); z-index: 2;
+    background: rgba(255,255,255,.92); color: #111; border: none; cursor: pointer;
+    border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.8); font-size: calc(var(--u)*1.7); font-weight: 700; }
+  #vfull { top: calc(var(--u)*1.4); }
+  #vcc { top: calc(var(--u)*6); }
+  .vidbtn { display: inline-flex; align-items: center; gap: .4em; margin-top: calc(var(--u)*1.2);
+    background: #1f5fd6; color: #fff; border: none; cursor: pointer; align-self: flex-start;
+    border-radius: calc(var(--u)*1.1); padding: calc(var(--u)*.9) calc(var(--u)*1.6); font-size: calc(var(--u)*1.7); font-weight: 700; }
+  .vidbtn svg { width: calc(var(--u)*2); height: calc(var(--u)*2); }
+</style>
+
+<script>
+/* =====================================================================
+   נתוני הדגמה – בהמשך יגיעו מהשרת (מסך המשפחה). כאן משנים רבנים, נושאים ושיעורים.
+   ===================================================================== */
+const RABBIS = ['הרב זמיר כהן', 'הרב יצחק זילברשטיין', 'הרב יגאל כהן', 'הרב שניר גואטה'];
+const TOPICS = ['פרשת השבוע', 'אמונה וביטחון', 'הלכה יומית', 'מועדי ישראל', 'מוסר ומידות', 'סיפורי צדיקים'];
+// [שם השיעור, רב, נושא, דקות]
+const LESSONS = [
+  ['כוחה של תפילה', 0, 1, 42], ['פרשת השבוע לחיים שלנו', 0, 0, 35], ['הלכות שבת בבית', 1, 2, 28],
+  ['איך לחיות בשמחה', 2, 4, 46], ['להתחזק באמונה ובביטחון', 2, 1, 38], ['סיפור מיוחד על גדולי ישראל', 1, 5, 32],
+  ['האור של חנוכה', 3, 3, 40], ['לדון כל אדם לכף זכות', 3, 4, 25], ['ביטחון בהשם בכל מצב', 0, 1, 51],
+  ['סיפורי צדיקים לשולחן שבת', 3, 5, 27], ['הכנה לחג הפסח', 1, 3, 31], ['המסר של פרשת השבוע', 2, 0, 43],
+].map(([title, rabbi, topic, minutes], id) => ({ id, title, rabbi, topic, minutes }));
+const FOR_SABA  = [1, 2, 8, 5, 10, 11];     // שיעורים שהמשפחה בחרה לסבא
+const FOR_SAVTA = [0, 3, 9, 7, 4, 6];       // שיעורים שהמשפחה בחרה לסבתא
+const SUGGEST = ['אמונה', 'שבת', 'תפילה', 'פרשת השבוע'];   // מילות חיפוש מוכנות מעל המקלדת
+const PER_PAGE = 3;
+
+/* שיעור אמיתי מקול הלשון: קובץ השמע יושב בכתובת ישירה לפי מזהה השיעור (קריאה בלבד). */
+const kolAudio = fileId => { const id8 = String(fileId).padStart(8, '0');
+  return `https://www.kolhalashon.com/mp3/NewArchive/${id8.slice(0, 5)}/${id8}.mp3`; };
+/* בדיקת מקור: ‎index.html?kol=<מזהה שיעור>‎ פותח את הנגן עם השיעור הזה. ‎?audio=<כתובת>‎ לבדיקה עם קובץ אחר. */
+const QS = new URLSearchParams(location.search);
+const TEST_AUDIO = /^\d{1,8}$/.test(QS.get('kol') || '') ? kolAudio(QS.get('kol')) : QS.get('audio');
+if (TEST_AUDIO) LESSONS.push({ id: LESSONS.length, title: (QS.get('t') || 'שיעור בדיקה').slice(0, 80), by: (QS.get('by') || '').slice(0, 40),
+                               rabbi: -1, topic: -1, minutes: 0, audio: TEST_AUDIO });
+
+/* =====================================================================
+   חיפוש חופשי אמיתי בכל מאגר קול הלשון.
+   הבקשות יוצאות מהמעטפת של הטאבלט (SabaNative), לא מהדפדפן — כי האתר לא
+   מתיר קריאה מדפדפן של אתר אחר. בתצוגה מקדימה במחשב אין SabaNative, ולכן
+   נופלים חזרה לחיפוש בנתוני הדוגמה. נבדק על הטאבלט (search=200, list=200).
+   ===================================================================== */
+
+/* סינון המשפחה: מה להוציא מתוצאות החיפוש. בהמשך ינוהל ממסך המשפחה. */
+const FAMILY = {
+  onlyHebrew: true,    // רק שיעורים בעברית (מוציא אנגלית, למשל שטיינזלץ באנגלית)
+  blockRavIds: [],     // מזהי רבנים להסתיר (UserId של קול הלשון), למשל [123, 456]
+  blockWords: [],      // מילים שאם מופיעות בכותרת/שם הרב — השיעור לא יוצג
+};
+
+const KHL = 'https://www.kolhalashon.com/api/';
+const khlOn = () => !!window.SabaNative;
+const _wait = {}; let _seq = 0;
+window.onNative = (id, res) => { _wait[id]?.(res); delete _wait[id]; };
+const khlAsk = (method, url, body) => new Promise(done => {
+  const id = ++_seq; _wait[id] = done;
+  SabaNative.request(id, method, url, body == null ? '' : JSON.stringify(body));
+});
+
+/* גוף בקשת החיפוש החופשי — זהה לזה שהאתר עצמו שולח (מתוך הספרייה בגיטהאב). */
+const KHL_FILTER = '1111111011000101100100000000000010' + '0'.repeat(65);
+const khlBody = (text, from, rows) => ({
+  QueryType: 0, LangID: -1, MasechetID: -1, DafNo: -1, MasechetIDY: -1, DafNoY: -1,
+  MoedID: -1, ParashaID: -1, EnglishDisplay: false, MasechetIDYOz: -1, DafNoYOz: -1,
+  FromRow: from, NumOfRows: rows, PrefferedLanguage: -1, SearchOrder: 7,
+  FiltersArray: [], GeneralID: -1, CustomBool: true, FilterSwitch: KHL_FILTER,
+  activefilterType: 'default', MainSubjectID: -1, CustomQueryString: '0', CustomString: text,
+});
+const khlMinutes = d => { if (!d || !/\d/.test(d)) return 0;
+  const s = d.split(':').map(Number).reduce((a, b) => a * 60 + b, 0); return Math.round(s / 60); };
+function khlAllowed(x) {
+  if (x.IsLocked) return false;
+  if (!x.HasAudio && !x.HasVideo) return false;                      // צריך שמע או וידאו לניגון
+  if (FAMILY.onlyHebrew && x.LanguageId && x.LanguageId !== 1) return false;
+  if (FAMILY.blockRavIds.includes(x.UserId)) return false;
+  const hay = (x.TitleHebrew || '') + ' ' + (x.UserNameHebrew || '');
+  if (FAMILY.blockWords.some(w => w && hay.includes(w))) return false;
+  return true;
+}
+function khlToLesson(x) {
+  const l = { id: LESSONS.length, title: (x.TitleHebrew || x.MainTopicHebrew || 'שיעור').slice(0, 100),
+    by: x.UserNameHebrew || 'קול הלשון', rabbi: -1, topic: -1, minutes: khlMinutes(x.ShiurDuration),
+    audio: x.HasAudio ? kolAudio(+x.FileId) : null, fileId: +x.FileId, ravId: x.UserId,
+    lang: x.LanguageId, hasVideo: !!x.HasVideo };
+  LESSONS.push(l); return l;
+}
+/* חיפוש לפי שם רב (מחזיר רבנים), ואז השיעורים של הרב — ממוינים מהחדש. */
+async function khlRavs(q) {
+  const r = await khlAsk('GET', KHL + 'Search/WebSite_SearchRav/' + encodeURIComponent(q) + '/1/1/0/10/false');
+  let a = null; try { a = JSON.parse(r.body); } catch {}
+  return Array.isArray(a) ? a : [];
+}
+async function khlRavShiurim(ravId) {
+  const r = await khlAsk('POST', KHL + 'Search/WebSite_GetRavShiurim/', {
+    QueryType: -1, LangID: -1, MasechetID: -1, DafNo: -1, MasechetIDY: -1, DafNoY: -1, MoedID: -1, ParashaID: -1,
+    EnglishDisplay: false, MasechetIDYOz: -1, DafNoYOz: -1, FromRow: 0, NumOfRows: 60, PrefferedLanguage: -1,
+    SearchOrder: 7, FiltersArray: [], GeneralID: ravId, CustomBool: false, FilterSwitch: '1'.repeat(99), activefilterType: 'all' });
+  let a = null; try { a = JSON.parse(r.body); } catch {}
+  return (Array.isArray(a) ? a : []).filter(khlAllowed).map(khlToLesson);
+}
+/* חיפוש טקסט חופשי (נושא/מילה) בכל המאגר — ממוין מהחדש. */
+async function khlSearch(text) {
+  const r = await khlAsk('POST', KHL + 'Search/WebSite_GetSearchResultsWithSession', khlBody(text, 0, 60));
+  let data = null; try { data = JSON.parse(r.body); } catch {}
+  if (!data) throw new Error(r.error || ('status ' + r.status));
+  return (data.ShiurimList || []).filter(khlAllowed).slice(0, 60).map(khlToLesson);
+}
+/* וידאו: אין כתובת ישירה — מבקשים אסימון ניגון ומקבלים כתובת חתומה (בלי כניסה). */
+async function khlVideoSrc(fileId) {
+  const r = await khlAsk('GET', KHL + 'files/GetPlayToken/' + fileId + '/2');
+  let d = null; try { d = JSON.parse(r.body); } catch {}
+  const src = d && typeof d.src === 'string' && /^https:\/\//.test(d.src) ? d.src : null;
+  return { src, status: r.status || r.error || '?' };
+}
+
+/* ===================== אייקונים ===================== */
+const svg = (d, fill) => `<svg viewBox="0 0 24 24" stroke="currentColor" fill="${fill ? 'currentColor' : 'none'}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+const ICO = {
+  book: svg('M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14'),
+  mic: svg('M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8'),
+  search: svg('M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l7 7'),
+  person: svg('M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0Z'),
+  star: svg('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z'),
+  clock: svg('M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2'),
+  play: svg('M6 3v18l15-9Z', true),
+  pause: svg('M7 4v16M17 4v16'),
+  home: svg('M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9'),
+  back: svg('M4 12h16M14 6l6 6-6 6'),
+  rew: svg('M3 4v6h6M3 10a9 9 0 1 1 1 7'),
+  volUp: svg('M3 9v6h4l5 4V5L7 9ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'),
+  volDown: svg('M5 9v6h4l5 4V5L9 9ZM18 10a3 3 0 0 1 0 4'),
+  del: svg('M9 5h11v14H9l-6-7ZM12 9.5l5 5M17 9.5l-5 5'),
+};
+const paintIcons = () => document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = ICO[el.dataset.ico]; });
+
+/* ===================== מצב ושמירה ===================== */
+const $ = id => document.getElementById(id);
+const mem = {};
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem('shiurim.' + k); if (v != null) return JSON.parse(v); } catch {} return mem[k] ?? d; },
+  set: (k, v) => { mem[k] = v; try { localStorage.setItem('shiurim.' + k, JSON.stringify(v)); } catch {} },
+};
+const S = { scope: null, list: null, typed: '', cur: null, pos: 0, playing: false, timer: null,
+            volume: store.get('vol', 7), rec: null };
+const lessonsOf = ids => ids.map(id => LESSONS[id]).filter(Boolean);
+const who = l => [RABBIS[l.rabbi] ?? (l.by || (l.audio ? 'קול הלשון' : '')), l.minutes ? l.minutes + ' דקות' : ''].filter(Boolean).join(' · ');
+const label = l => `<b>${l.title}</b><small>${who(l)}${l.hasVideo ? ' · וידאו' : ''}</small>`;
+
+/* ===================== ניווט: כל מסך נכנס לערימה, "חזרה" מחזיר צעד אחד ===================== */
+const H = [];
+function go(fn) { H.push(fn); fn(); }
+function back() { if (H.length > 1) { H.pop(); H[H.length - 1](); } else goHome(); }
+function goHome() { H.length = 0; go(() => { renderHome(); show('home'); }); }
+function show(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $('homeBtn').style.display = $('backBtn').style.display = id === 'home' ? 'none' : '';
+  if (id !== 'listen') stopListen();
+  if (id !== 'player') pause();
+}
+
+/* ===================== מסך ראשי ===================== */
+function renderHome() {
+  S.scope = null;
+  $('homeRabbis').innerHTML = RABBIS.slice(0, 4).map((t, k) =>
+    `<button data-rabbi="${k}"><i>${ICO.person}</i>${t}</button>`).join('');
+  $('nSaba').textContent = FOR_SABA.length + ' שיעורים';
+  $('nSavta').textContent = FOR_SAVTA.length + ' שיעורים';
+  const l = lessonsOf(store.get('recent', []))[0];
+  const b = $('resumeBtn');
+  b.classList.toggle('empty', !l);
+  b.innerHTML = `<i class="dark">${ICO.play}</i><span>המשך מהיכן שעצרתי<small>${l ? l.title + ' · ' + RABBIS[l.rabbi] : 'עוד לא התחלת שיעור'}</small></span>`;
+}
+
+/* ===================== בחירת רב / נושא ===================== */
+function openChoose(kind) {
+  go(() => {
+    S.scope = null;
+    const rab = kind === 'rabbi';
+    $('chooseTitle').textContent = rab ? 'איזה רב תרצה לשמוע?' : 'מה מעניין אותך היום?';
+    $('chooseGrid').innerHTML = (rab ? RABBIS : TOPICS).map((t, k) =>
+      `<button class="tile" data-${kind}="${k}"><i${rab ? '' : ' class="gold"'}>${rab ? ICO.person : ICO.book}</i>${t}</button>`).join('');
+    show('choose');
+  });
+}
+
+/* ===================== חיפוש ורשימות ===================== */
+const norm = s => (s || '').replace(/[֑-ׇ"'״׳.,!?־-]/g, ' ').replace(/\s+/g, ' ').trim();
+function search(q, scope) {
+  const words = norm(q).split(' ').filter(w => w.length > 1 && !['הרב', 'שיעור', 'שיעורים', 'של', 'על'].includes(w));
+  const pool = scope == null ? LESSONS : LESSONS.filter(l => l.rabbi === scope);
+  if (!words.length) return [];
+  return pool.map(l => {
+    const hay = norm(l.title + ' ' + (RABBIS[l.rabbi] || l.by || '') + ' ' + (TOPICS[l.topic] || ''));
+    return { l, score: words.filter(w => hay.includes(w)).length };
+  }).filter(x => x.score).sort((a, b) => b.score - a.score).map(x => x.l);
+}
+function runSearch(q) {
+  const sc = S.scope;
+  const title = (sc == null ? '' : RABBIS[sc] + ' · ') + 'חיפוש: ' + q;
+  if (khlOn() && sc == null) {                 // בטאבלט: חיפוש אמיתי בכל מאגר קול הלשון
+    const st = { items: [], title, emptyMsg: `לא מצאתי שיעורים על «${q}»`, scope: null, page: 0, loading: true };
+    go(() => { S.list = st; S.scope = null; renderList(); show('results'); });
+    (async () => {
+      try {
+        const ravs = await khlRavs(q);               // קודם: האם זה שם של רב?
+        if (ravs.length) {
+          const rav = ravs[0];
+          st.items = await khlRavShiurim(rav.UserId);  // השיעורים שלו, מהחדש לישן
+          st.title = rav.RavSearchNameHebrew || title;
+          st.emptyMsg = `לא מצאתי שיעורים אצל ${rav.RavSearchNameHebrew || q}`;
+        } else {
+          st.items = await khlSearch(q);               // אחרת: חיפוש טקסט חופשי (נושא/מילה)
+        }
+      } catch {
+        st.items = search(q, null); st.emptyMsg = `לא הצלחתי לחפש כרגע · «${q}»`;
+      }
+      st.loading = false; if (S.list === st) renderList();
+    })();
+  } else {
+    openList(search(q, sc), title, `לא מצאתי שיעורים על «${q}»`, sc);
+  }
+}
+function openList(items, title, emptyMsg, scope = null) {
+  const st = { items, title, emptyMsg, scope, page: 0 };
+  go(() => { S.list = st; S.scope = scope; renderList(); show('results'); });
+}
+function renderList() {
+  const L = S.list;
+  if (L.loading) {
+    $('resTitle').textContent = L.title;
+    $('list').style.display = $('pager').style.display = 'none';
+    $('none').style.display = '';
+    $('none').innerHTML = `<div>מחפש שיעורים בקול הלשון…</div>`;
+    return;
+  }
+  const pages = Math.max(1, Math.ceil(L.items.length / PER_PAGE));
+  const empty = !L.items.length;
+  $('resTitle').textContent = L.title;
+  $('list').style.display = $('pager').style.display = empty ? 'none' : '';
+  $('none').style.display = empty ? '' : 'none';
+  if (empty) {
+    $('none').innerHTML = `<div>${L.emptyMsg}</div><div class="row">
+      <button class="green" data-act="listen">${ICO.mic}חיפוש בדיבור</button>
+      <button class="blue" data-act="type-scope">${ICO.search}חיפוש בכתיבה</button></div>`;
+    return;
+  }
+  $('list').innerHTML = L.items.slice(L.page * PER_PAGE, (L.page + 1) * PER_PAGE).map(l =>
+    `<button class="lesson" data-lesson="${l.id}"><i class="dark">${ICO.play}</i><span>${label(l)}</span></button>`).join('');
+  $('pageNo').textContent = pages > 1 ? `עמוד ${L.page + 1} מתוך ${pages}` : '';
+  $('prev').style.display = $('next').style.display = $('pageNo').style.display = pages > 1 ? '' : 'none';
+  $('prev').disabled = L.page === 0;
+  $('next').disabled = L.page >= pages - 1;
+  $('scopeBtn').style.display = L.scope == null ? 'none' : '';
+}
+
+/* ===================== מקלדת ===================== */
+const ROWS = ['אבגדהוזחט', 'יכלמנסעפצ', 'קרשתךםןףץ'];
+function buildKeys() {
+  $('keys').innerHTML = ROWS.map(r => `<div class="krow">${[...r].map(c =>
+      `<button class="key" data-key="${c}">${c}</button>`).join('')}</div>`).join('') +
+    `<div class="krow last">
+       <button class="key fn del" data-key="DEL">${ICO.del}מחק אות</button>
+       <button class="key fn" data-key="CLR">מחק הכול</button>
+       <button class="key fn" data-key=" ">רווח</button>
+       <button class="key go green" data-key="GO">${ICO.search}חפש שיעורים</button></div>`;
+  $('chips').innerHTML = SUGGEST.map(t => `<button data-chip="${t}">${t}</button>`).join('');
+}
+function renderTyped() {
+  const el = $('typed');
+  el.classList.toggle('empty', !S.typed);
+  const ph = S.scope == null ? 'שם הרב או נושא השיעור' : 'מה לחפש אצל ' + RABBIS[S.scope] + '?';
+  el.innerHTML = (S.typed ? S.typed.replace(/ /g, '&nbsp;') : ph) + '<span class="caret"></span>';
+}
+function pressKey(k) {
+  if (k === 'DEL') S.typed = S.typed.slice(0, -1);
+  else if (k === 'CLR') S.typed = '';
+  else if (k === 'GO') { if (S.typed.trim()) runSearch(S.typed.trim()); return; }
+  else if (S.typed.length < 30) S.typed += k;
+  renderTyped();
+}
+function openType() {
+  const sc = S.scope; S.typed = '';
+  go(() => { S.scope = sc; renderTyped(); show('type'); });
+}
+
+/* ===================== דיבור ===================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listenState(on, title, hint, btns = '') {
+  $('pulse').classList.toggle('off', !on);
+  $('listenTitle').textContent = title; $('listenHint').textContent = hint; $('listenBtns').innerHTML = btns;
+}
+const TO_TYPE = `<button class="blue" data-act="type-swap">${ICO.search}חיפוש בכתיבה</button>`;
+const RETRY = `<button class="green" data-act="listen-retry">${ICO.mic}נסה שוב</button>` + TO_TYPE;
+function openListen() { go(() => { S.scope = null; startListen(); }); }
+function startListen() {
+  $('heard').textContent = '';
+  show('listen');
+  if (!SR) return listenState(false, 'החיפוש בדיבור לא זמין כאן', 'אפשר לחפש בכתיבה', TO_TYPE);
+  listenState(true, 'אני מקשיב…', 'אמור שם של רב או נושא של שיעור');
+  let finalText = '';
+  const rec = S.rec = new SR();
+  rec.lang = 'he-IL'; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = e => {
+    const text = [...e.results].map(r => r[0].transcript).join(' ').trim();
+    $('heard').textContent = text ? `«${text}»` : '';
+    if (e.results[e.results.length - 1].isFinal) finalText = text;
+  };
+  rec.onerror = e => { if (S.rec !== rec) return; S.rec = null;
+    listenState(false, e.error === 'not-allowed' ? 'אין הרשאה למיקרופון' : 'לא הצלחתי לשמוע', 'אפשר לנסות שוב', RETRY); };
+  rec.onend = () => { if (S.rec !== rec) return; S.rec = null;
+    if (!finalText) return listenState(false, 'לא שמעתי כלום', 'אפשר לנסות שוב', RETRY);
+    setTimeout(() => { if (!$('listen').classList.contains('on')) return;
+      H.pop(); runSearch(finalText); }, 600); };   // מסך ההקשבה לא נשאר בערימה
+  try { rec.start(); } catch { S.rec = null; listenState(false, 'לא הצלחתי להפעיל מיקרופון', 'אפשר לנסות שוב', RETRY); }
+}
+function stopListen() { const r = S.rec; S.rec = null; if (r) try { r.abort(); } catch {} }
+
+/* ===================== נגן =====================
+   שיעור עם כתובת שמע (audio) מתנגן באמת. שיעורי הדוגמה, שאין להם שמע, רק סופרים זמן. */
+const au = $('au');
+const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const lenOf = () => S.cur.audio ? (isFinite(au.duration) ? au.duration : 0) : S.cur.minutes * 60;
+function savePos() { const p = store.get('pos', {}); p[S.cur.id] = Math.floor(S.pos); store.set('pos', p); }
+function note(t, bad) { $('pNote').textContent = t; $('pNote').classList.toggle('bad', !!bad); }
+function openLesson(id) {
+  const l = LESSONS[id];
+  if (!l) return;
+  store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 9));
+  if (!l.audio && l.hasVideo) return openVideo(l);      // וידאו בלבד — פותחים את נגן הווידאו
+  go(() => {
+    S.cur = l;
+    const saved = store.get('pos', {})[id] || 0;
+    S.pos = !l.audio && saved >= l.minutes * 60 - 5 ? 0 : saved;      // ממשיך מהמקום שבו הופסק
+    $('pWhat').textContent = l.title; $('pWho').textContent = who(l);
+    if (l.audio) {
+      note('טוען את השיעור…');
+      S.seek = S.pos;                                   // קופצים למקום השמור כשהקובץ נטען
+      au.src = l.audio; au.volume = S.volume / 10;
+    } else {
+      au.removeAttribute('src'); au.load();
+      note('נגן להדגמה בלבד · ללא וידאו ושמע');
+    }
+    show('player'); play();
+  });
+}
+function renderPlayer() {
+  const len = lenOf();
+  $('pNow').textContent = fmt(S.pos); $('pLen').textContent = len ? fmt(len) : '';
+  $('pFill').style.width = (len ? Math.min(100, S.pos / len * 100) : 0) + '%';
+  $('pToggle').innerHTML = S.playing ? ICO.pause + 'עצירה' : ICO.play + 'הפעלה';
+  const fav = store.get('favs', []).includes(S.cur.id);
+  $('pFav').classList.toggle('on', fav);
+  $('pFav').innerHTML = ICO.star + (fav ? 'הסר מהאהובים' : 'הוסף לאהובים');
+  $('pVideo').hidden = !S.cur.hasVideo;
+}
+function play() {
+  S.playing = true; clearInterval(S.timer);
+  if (S.cur.audio) {
+    au.play().catch(e => { if (e.name === 'AbortError' || !S.cur?.audio) return;
+      S.playing = false; if (!au.error) note('לחץ על «הפעלה» כדי להתחיל'); renderPlayer(); });
+  } else S.timer = setInterval(() => {
+    S.pos = Math.min(S.pos + 1, S.cur.minutes * 60);
+    savePos();
+    if (S.pos >= S.cur.minutes * 60) pause();
+    renderPlayer();
+  }, 1000);
+  renderPlayer();
+}
+function pause() { if (!S.cur) return; S.playing = false; clearInterval(S.timer); if (S.cur.audio) au.pause(); renderPlayer(); }
+function rewind() {
+  S.pos = Math.max(0, S.pos - 30);
+  if (S.cur.audio) { if (au.readyState) au.currentTime = S.pos; else S.seek = S.pos; }
+  savePos(); renderPlayer();
+}
+function setVolume(d) {
+  S.volume = Math.max(0, Math.min(10, S.volume + d)); store.set('vol', S.volume);
+  au.volume = S.volume / 10;
+}
+const onAir = () => S.cur?.audio && $('player').classList.contains('on');
+au.addEventListener('loadedmetadata', () => { if (!onAir()) return;
+  if (S.seek && S.seek < au.duration - 5) au.currentTime = S.seek; else if (S.seek) S.pos = 0;
+  S.seek = 0; renderPlayer(); });
+au.addEventListener('playing', () => { if (onAir()) note(/kolhalashon\.com\//.test(S.cur.audio) ? 'שמע מקול הלשון' : 'קובץ שמע לבדיקה'); });
+au.addEventListener('waiting', () => { if (onAir()) note('טוען את השיעור…'); });
+au.addEventListener('timeupdate', () => { if (!onAir() || S.seek) return;
+  const sec = Math.floor(au.currentTime), changed = sec !== Math.floor(S.pos);
+  S.pos = au.currentTime; if (changed) { savePos(); renderPlayer(); } });
+au.addEventListener('ended', () => { if (!onAir()) return; S.pos = 0; savePos(); pause(); });
+au.addEventListener('error', () => { if (!onAir() || !au.getAttribute('src')) return;
+  S.playing = false; note('אי אפשר לנגן את השיעור הזה כרגע', true); renderPlayer(); });
+function toggleFav() {
+  let f = store.get('favs', []);
+  f = f.includes(S.cur.id) ? f.filter(x => x !== S.cur.id) : [S.cur.id, ...f];
+  store.set('favs', f); renderPlayer();
+}
+
+/* ===================== נגן וידאו (שכבה מעל הכול) ===================== */
+let vidSeq = 0;
+async function openVideo(l) {
+  if (!l) return;
+  pause();                                        // עוצרים שמע אם מתנגן
+  const vid = $('vid');
+  $('vwrap').classList.add('on');
+  applyCaptions();                                // מעדכן את תווית כפתור הכתוביות
+  $('vmsg').style.display = ''; $('vmsg').textContent = 'טוען וידאו…';
+  vid.removeAttribute('src'); vid.load?.();
+  const token = ++vidSeq;
+  let res = {};
+  try { res = await khlVideoSrc(l.fileId); } catch { res = { src: null, status: 'x' }; }
+  if (token !== vidSeq || !$('vwrap').classList.contains('on')) return;   // נסגר/הוחלף בינתיים
+  if (!res.src) { $('vmsg').textContent = 'אין כתובת וידאו · קוד ' + res.status; return; }
+  $('vmsg').style.display = 'none';
+  vid.src = res.src; vid.volume = S.volume / 10; vid.play?.().catch(() => {});
+}
+/* אבחון: אם הווידאו לא מתנגן, מראים את הקוד כדי שאפשר יהיה לדווח. */
+$('vid').addEventListener('error', () => {
+  if (!$('vwrap').classList.contains('on')) return;
+  const e = $('vid').error;
+  $('vmsg').style.display = ''; $('vmsg').textContent = 'שגיאת וידאו · קוד ' + (e ? e.code : '?');
+});
+$('vid').addEventListener('playing', () => { $('vmsg').style.display = 'none'; });
+
+/* כתוביות בווידאו: עברית / ספרדית / בלי. פועל על שיעורים שיש בהם מסלול כתוביות
+   (כתוביות משלנו יתווספו בהמשך). הכפתור זוכר את הבחירה ומחיל אותה על כל וידאו. */
+const CC_ORDER = ['off', 'he', 'es'];
+const CC_LABEL = { off: 'כתוביות: בלי', he: 'כתוביות: עברית', es: 'כתוביות: ספרדית' };
+function applyCaptions() {
+  const tt = $('vid').textTracks || [];
+  const mode = store.get('cc', 'off');
+  for (let i = 0; i < tt.length; i++) {
+    const lang = (tt[i].language || '').toLowerCase();
+    const want = mode !== 'off' && (lang.startsWith(mode) || (mode === 'he' && /iw|heb/.test(lang)));
+    tt[i].mode = want ? 'showing' : 'disabled';
+  }
+  $('vcc').textContent = CC_LABEL[mode] || CC_LABEL.off;
+}
+function cycleCaptions() {
+  const cur = store.get('cc', 'off');
+  store.set('cc', CC_ORDER[(CC_ORDER.indexOf(cur) + 1) % CC_ORDER.length]);
+  applyCaptions();
+}
+$('vid').addEventListener('loadedmetadata', applyCaptions);
+function closeVideo() {
+  vidSeq++;                                        // מבטל טעינה שעדיין רצה
+  const vid = $('vid'); vid.pause?.(); vid.removeAttribute('src'); vid.load?.();
+  $('vwrap').classList.remove('on');
+}
+
+/* ===================== לחיצות ===================== */
+const ACT = {
+  home: goHome,
+  back,
+  saba: () => openList(lessonsOf(FOR_SABA), 'שיעורים לסבא', 'עוד לא נבחרו שיעורים לסבא'),
+  savta: () => openList(lessonsOf(FOR_SAVTA), 'שיעורים לסבתא', 'עוד לא נבחרו שיעורים לסבתא'),
+  listen: openListen,
+  type: () => { S.scope = null; openType(); },
+  'type-scope': openType,
+  'listen-retry': () => { H.pop(); openListen(); },
+  'type-swap': () => { H.pop(); S.scope = null; openType(); },
+  rabbis: () => openChoose('rabbi'),
+  topics: () => openChoose('topic'),
+  resume: () => { const id = store.get('recent', [])[0]; if (id != null) openLesson(id); },
+  recent: () => openList(lessonsOf(store.get('recent', [])), 'שמעתי לאחרונה', 'עוד לא שמעת שיעורים'),
+  favs: () => openList(lessonsOf(store.get('favs', [])), 'שיעורים אהובים', 'עוד אין שיעורים אהובים'),
+  prev: () => { S.list.page--; renderList(); },
+  next: () => { S.list.page++; renderList(); },
+  toggle: () => S.playing ? pause() : play(),
+  rew: rewind,
+  fav: toggleFav,
+  video: () => openVideo(S.cur),
+  vclose: closeVideo,
+  vfull: () => { const v = $('vid'); (v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); },
+  vcc: cycleCaptions,
+  'vol+': () => setVolume(1),
+  'vol-': () => setVolume(-1),
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.act) ACT[d.act]?.();
+  else if (d.key) pressKey(d.key);
+  else if (d.chip) runSearch(d.chip);
+  else if (d.lesson) openLesson(+d.lesson);
+  else if (d.topic) openList(LESSONS.filter(l => l.topic === +d.topic), TOPICS[d.topic], 'אין עדיין שיעורים בנושא הזה');
+  else if (d.rabbi) openList(LESSONS.filter(l => l.rabbi === +d.rabbi), RABBIS[d.rabbi], 'אין עדיין שיעורים לרב הזה', +d.rabbi);
+});
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+paintIcons(); buildKeys(); goHome();
+if (TEST_AUDIO) openLesson(LESSONS.length - 1);
+</script>
+</body>
+</html>
