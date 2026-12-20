@@ -430,37 +430,35 @@
     </div>
   </section>
 
-  <!-- נגן: וידאו גדול (לא מסך מלא) + כפתור נפרד לכל פעולה -->
+  <!-- נגן: וידאו כמעט מסך מלא + פקודות בשני סרגלים למטה -->
   <section class="view" id="player">
-    <div class="ptop">
-      <span class="ptitle"><b id="pWhat"></b><small id="pWho"></small></span>
-      <button id="pFav" class="favbtn" data-act="fav"></button>
-    </div>
-    <div class="pmid">
-      <div class="pstage">
-        <div class="pscreen" id="pscreen">
-          <div class="pposter" id="pposter"><span data-ico="book"></span></div>
-          <video id="vid" playsinline></video>
-          <div class="psrc" id="psrc"></div>
-          <div class="pvmsg" id="vmsg"></div>
+    <div class="pscreen" id="pscreen">
+      <div class="pposter" id="pposter"><span data-ico="book"></span></div>
+      <video id="vid" playsinline></video>
+      <div class="psrc" id="psrc"></div>
+      <div class="pvmsg" id="vmsg"></div>
+      <div class="ptopbar">
+        <span class="ptitle"><b id="pWhat"></b><small id="pWho"></small></span>
+        <button id="pFav" class="favbtn" data-act="fav"></button>
+      </div>
+      <div class="pctrls">
+        <div class="bar"><span id="pNow">0:00</span><div class="track"><div class="fill" id="pFill"></div></div><span id="pLen">0:00</span></div>
+        <div class="prow prow1">
+          <button class="pbtn" data-act="vol+"><i data-ico="volUp"></i><span>חזק יותר</span></button>
+          <button class="pbtn" data-act="vol-"><i data-ico="volDown"></i><span>חלש יותר</span></button>
+          <button class="pbtn" data-act="rew"><i data-ico="rew"></i><span>חצי דקה אחורה</span></button>
+          <button class="pbtn slow" data-act="slow" id="pSlow"><i data-ico="slow"></i><span>לאט</span></button>
         </div>
-      </div>
-      <div class="pside">
-        <button class="sbtn" data-act="vol+"><i data-ico="volUp"></i><span>חזק יותר</span></button>
-        <button class="sbtn" data-act="vol-"><i data-ico="volDown"></i><span>חלש יותר</span></button>
-        <button class="sbtn" data-act="rew"><i data-ico="rew"></i><span>חצי דקה אחורה</span></button>
-      </div>
-    </div>
-    <div class="bar"><span id="pNow">0:00</span><div class="track"><div class="fill" id="pFill"></div></div><span id="pLen">0:00</span></div>
-    <div class="pbottom">
-      <button class="pbtn big green toggle" data-act="toggle" id="pToggle"></button>
-      <button class="pbtn slow" data-act="slow" id="pSlow"><i data-ico="slow"></i><span>לאט</span></button>
-      <div class="ccseg">
-        <span class="cclabel" id="ccLabel">כתוביות</span>
-        <div class="ccbtns">
-          <button class="pbtn" data-cc="he">עברית</button>
-          <button class="pbtn" data-cc="es">ספרדית</button>
-          <button class="pbtn" data-cc="off">בלי</button>
+        <div class="prow prow2">
+          <button class="pbtn big toggle" data-act="toggle" id="pToggle"></button>
+          <div class="ccseg">
+            <span class="cclabel" id="ccLabel">כתוביות</span>
+            <div class="ccbtns">
+              <button class="pbtn" data-cc="he">עברית</button>
+              <button class="pbtn" data-cc="es">ספרדית</button>
+              <button class="pbtn" data-cc="off">בלי</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -468,92 +466,91 @@
 </main>
 <audio id="au" preload="none"></audio>
 <style>
-  #player { padding: calc(var(--u)*1.2) calc(var(--u)*2.6) calc(var(--u)*1.6); gap: calc(var(--u)*1.1); }
-  .ptop { flex: none; display: flex; align-items: center; gap: calc(var(--u)*1.8); }
-  .ptitle { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .ptitle b { font-family: var(--display); font-size: calc(var(--u)*3.1); line-height: 1.1;
-              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ptitle small { font-weight: 400; font-size: calc(var(--u)*2.2); color: #5a6b74;
+  /* ===== נגן: וידאו כמעט מסך מלא + פקודות בשכבה תחתונה ===== */
+  #player { padding: 0; }
+  .ptitle { min-width: 0; display: flex; flex-direction: column; }
+  .ptitle b { font-family: var(--display); font-size: calc(var(--u)*3); line-height: 1.1; color: #fff;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .ptitle small { font-weight: 400; font-size: calc(var(--u)*2.1); color: rgba(255,255,255,.82);
                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #player .bar { flex: none; font-size: calc(var(--u)*2.3); gap: calc(var(--u)*1.4); }
-  #player .track { height: calc(var(--u)*1.1); }
 
-  /* ----- כפתורי הנגן: שטוחים, מודרניים, מסגרת ברורה, צל רך ----- */
-  .sbtn, .pbtn, .favbtn { background: #fff; color: var(--ink); font-weight: 700;
-                 border: calc(var(--u)*.16) solid rgba(16,38,61,.22); border-radius: calc(var(--u)*1.6);
-                 box-shadow: 0 calc(var(--u)*.1) calc(var(--u)*.3) rgba(16,38,61,.06), 0 calc(var(--u)*.5) calc(var(--u)*1.3) rgba(16,38,61,.05);
+  /* כפתורי הנגן: לבנים, שטוחים, בולטים מעל הווידאו */
+  .pbtn, .favbtn { background: #fff; color: var(--ink); font-weight: 700;
+                 border: calc(var(--u)*.16) solid rgba(16,38,61,.14); border-radius: calc(var(--u)*1.5);
+                 box-shadow: 0 calc(var(--u)*.3) calc(var(--u)*1) rgba(0,0,0,.28);
                  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
-                 transition: background .08s, border-color .08s, transform .08s; }
-  .sbtn:active, .pbtn:active, .favbtn:active { transform: scale(.97); background: #eef1f4; }
-  .sbtn svg, .pbtn svg, .favbtn svg { color: var(--ink); display: block; flex: none; }
-  .sbtn i, .pbtn i, .favbtn i, [class*="btn"] [data-ico] { display: flex; align-items: center; justify-content: center; flex: none; }
-  .sbtn.on, .pbtn.on, .favbtn.on { background: var(--dark); color: #fff; border-color: var(--dark); box-shadow: none; }
-  .sbtn.on svg, .pbtn.on svg { color: #fff; }
-  .sbtn:disabled, .pbtn:disabled { background: #ece8dc; border-color: var(--line); color: #9aa3ab; box-shadow: none; pointer-events: none; }
-  .sbtn:disabled svg, .pbtn:disabled svg { color: #9aa3ab; }
+                 transition: background .08s, transform .08s; }
+  .pbtn:active, .favbtn:active { transform: scale(.97); background: #eef1f4; }
+  .pbtn svg, .favbtn svg { color: var(--ink); display: block; flex: none; }
+  .pbtn i, .favbtn i, [class*="btn"] [data-ico] { display: flex; align-items: center; justify-content: center; flex: none; }
+  .pbtn.on { background: var(--gold); color: #10263d; border-color: var(--gold); }
+  .pbtn.on svg { color: #10263d; }
+  .pbtn:disabled { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.2); color: rgba(255,255,255,.55);
+                   box-shadow: none; pointer-events: none; }
+  .pbtn:disabled svg { color: rgba(255,255,255,.55); }
 
-  .favbtn { flex: none; height: calc(var(--u)*5.4); padding: 0 calc(var(--u)*2.2); gap: calc(var(--u)*1);
-            font-size: calc(var(--u)*2.3); }
-  .favbtn.on svg { color: var(--gold-soft); }
-  .favbtn svg { width: calc(var(--u)*2.5); height: calc(var(--u)*2.5); }
+  .favbtn { flex: none; height: calc(var(--u)*5.2); padding: 0 calc(var(--u)*2); gap: calc(var(--u)*1);
+            font-size: calc(var(--u)*2.3); background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.32); }
+  .favbtn svg { color: #fff; width: calc(var(--u)*2.5); height: calc(var(--u)*2.5); }
+  .favbtn.on { background: var(--gold); color: #10263d; border-color: var(--gold); }
+  .favbtn.on svg { color: #10263d; }
 
-  /* אזור אמצעי: חלון וידאו 16:9 גדול + טור כפתורים מרובעים בצד שמאל */
-  .pmid { flex: 1; min-height: 0; display: flex; gap: calc(var(--u)*1.8); }
-  .pside { flex: none; width: calc(var(--u)*10.5); display: flex; flex-direction: column; gap: calc(var(--u)*1.4); }
-  .sbtn { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-          gap: calc(var(--u)*.6); font-size: calc(var(--u)*2.1); line-height: 1.12; text-align: center; padding: calc(var(--u)*.5); }
-  .sbtn svg { width: calc(var(--u)*4.2); height: calc(var(--u)*4.2); }
-
-  .pstage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .pscreen { aspect-ratio: 16 / 9; height: 100%; width: auto; max-width: 100%; margin-inline: auto;
-             position: relative; background: #0b1a26; overflow: hidden; border-radius: calc(var(--u)*1.4);
-             box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2) rgba(15,45,71,.18);
-             display: grid; place-items: center; }
+  .pscreen { flex: 1; min-height: 0; position: relative; width: 100%; background: #0b1a26; overflow: hidden; }
   #vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
   #player.vidmode #vid { display: block; }
   #player.vidmode .pposter { display: none; }
   .pposter { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold-soft);
-             background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.08), transparent 55%),
+             background: radial-gradient(circle at 50% 34%, rgba(255,255,255,.08), transparent 55%),
                          linear-gradient(160deg, #1b4a70, #0f2d47 70%); }
-  .pposter svg { width: calc(var(--u)*9); height: calc(var(--u)*9); }
-  .psrc { position: absolute; top: calc(var(--u)*1.4); inset-inline-start: calc(var(--u)*1.4); display: flex;
-          align-items: center; gap: calc(var(--u)*.8); background: rgba(15,45,71,.8); color: #fff;
+  .pposter svg { width: calc(var(--u)*11); height: calc(var(--u)*11); }
+  .psrc { position: absolute; top: calc(var(--u)*1.4); inset-inline-start: calc(var(--u)*1.4); z-index: 3; display: flex;
+          align-items: center; gap: calc(var(--u)*.8); background: rgba(10,20,30,.7); color: #fff;
           font-size: calc(var(--u)*1.9); font-weight: 600; padding: calc(var(--u)*.6) calc(var(--u)*1.4); border-radius: calc(var(--u)*1.1); }
   .psrc svg { width: calc(var(--u)*2.2); height: calc(var(--u)*2.2); }
-  .pvmsg { position: absolute; inset-inline: calc(var(--u)*3); bottom: calc(var(--u)*2.2); text-align: center;
-           background: rgba(0,0,0,.72); color: #fff; font-size: calc(var(--u)*2.6); font-weight: 700;
-           padding: calc(var(--u)*1) calc(var(--u)*1.8); border-radius: calc(var(--u)*1); display: none; line-height: 1.3; }
+  .pvmsg { position: absolute; inset-inline: 0; top: 36%; margin-inline: auto; width: max-content; max-width: 80%; z-index: 3;
+           text-align: center; background: rgba(0,0,0,.74); color: #fff; font-size: calc(var(--u)*2.8); font-weight: 700;
+           padding: calc(var(--u)*1.1) calc(var(--u)*2); border-radius: calc(var(--u)*1.2); display: none; line-height: 1.3; }
   .pvmsg.on { display: block; }
 
-  /* פס תחתון: עצור/המשך (גדול) + לאט + כתוביות */
-  .pbottom { flex: none; display: flex; align-items: stretch; gap: calc(var(--u)*1.6); height: calc(var(--u)*9.6); }
-  .pbtn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--u)*1.1);
-          font-size: calc(var(--u)*2.7); color: var(--ink); white-space: nowrap; overflow: hidden; padding: 0 calc(var(--u)*1.2); min-height: 0; }
-  .pbtn svg { width: calc(var(--u)*2.7); height: calc(var(--u)*2.7); }
-  .pbottom .toggle { flex: none; width: calc(var(--u)*30); font-size: calc(var(--u)*3.8); border: none;
-                     background: var(--green); color: #fff; box-shadow: 0 calc(var(--u)*.4) calc(var(--u)*1.2) rgba(16,38,61,.18); }
-  .pbottom .toggle.playing { background: var(--dark); }
-  .pbottom .toggle svg { color: #fff; width: calc(var(--u)*4); height: calc(var(--u)*4); }
-  .pbtn.slow { flex: none; width: calc(var(--u)*15); flex-direction: column; gap: calc(var(--u)*.5); font-size: calc(var(--u)*2.4); }
-  .pbtn.slow svg { width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); }
-  .ccseg { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u)*.6); }
-  .cclabel { font-size: calc(var(--u)*2.1); font-weight: 700; color: #5a6b74; padding-inline-start: calc(var(--u)*.4); }
-  .ccbtns { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(var(--u)*1.2); }
-  .ccbtns .pbtn.on::before { content: "✓"; font-size: calc(var(--u)*2.4); color: var(--gold-soft); margin-inline-end: calc(var(--u)*.5); }
+  /* שכבת כותרת עליונה (מעל הווידאו) */
+  .ptopbar { position: absolute; top: 0; inset-inline: 0; z-index: 2; display: flex; align-items: center; gap: calc(var(--u)*1.6);
+             padding: calc(var(--u)*1.4) calc(var(--u)*2.2);
+             background: linear-gradient(to bottom, rgba(5,12,20,.75), rgba(5,12,20,0)); }
+  .ptopbar .ptitle { flex: 1; }
+
+  /* שני סרגלי פקודה בשכבה תחתונה — תמיד גלויים */
+  .pctrls { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: calc(var(--u)*1.2);
+            padding: calc(var(--u)*1.4) calc(var(--u)*2.2) calc(var(--u)*1.8);
+            background: linear-gradient(to top, rgba(6,14,22,.96) 38%, rgba(6,14,22,.72) 80%, transparent); }
+  .pctrls .bar { flex: none; font-size: calc(var(--u)*2.2); gap: calc(var(--u)*1.4); color: #fff; }
+  .pctrls .track { height: calc(var(--u)*1); background: rgba(255,255,255,.25); }
+  .pctrls .fill { background: var(--gold); }
+  .prow { display: flex; gap: calc(var(--u)*1.4); }
+  .prow .pbtn { flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--u)*1);
+                white-space: nowrap; overflow: hidden; }
+  .prow1 .pbtn { flex: 1; height: calc(var(--u)*8); font-size: calc(var(--u)*2.5); }
+  .prow1 .pbtn svg { width: calc(var(--u)*3); height: calc(var(--u)*3); }
+  .prow2 { height: calc(var(--u)*8.5); align-items: stretch; }
+  .prow2 .toggle { flex: none; width: calc(var(--u)*30); font-size: calc(var(--u)*3.6); border: none;
+                   background: var(--green); color: #fff; }
+  .prow2 .toggle svg { color: #fff; width: calc(var(--u)*3.8); height: calc(var(--u)*3.8); }
+  .ccseg { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(var(--u)*1.4); }
+  .cclabel { flex: none; font-size: calc(var(--u)*2.2); font-weight: 700; color: #fff; }
+  .ccbtns { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: calc(var(--u)*1.2); height: 100%; }
+  .ccbtns .pbtn { font-size: calc(var(--u)*2.5); }
+  .ccbtns .pbtn.on::before { content: "✓"; font-size: calc(var(--u)*2.2); color: #10263d; margin-inline-end: calc(var(--u)*.5); }
 
   @media (orientation: portrait) {
-    .pmid { flex-direction: column; gap: calc(var(--u)*1.6); }
-    .pstage { order: -1; flex: none; width: 100%; }
-    .pscreen { height: auto; width: 100%; }
-    .pside { width: auto; flex: none; flex-direction: row; height: calc(var(--u)*15); gap: calc(var(--u)*1.4); }
-    .sbtn { flex: 1; font-size: calc(var(--u)*2.1); }
-    .sbtn svg { width: calc(var(--u)*3.8); height: calc(var(--u)*3.8); }
-    .pbottom { flex-wrap: wrap; height: auto; gap: calc(var(--u)*1.4); }
-    .pbottom .toggle { flex: 1; width: auto; height: calc(var(--u)*12); }
-    .pbtn.slow { height: calc(var(--u)*12); width: calc(var(--u)*18); }
-    .ccseg { flex: 1 1 100%; }
-    .ccbtns { height: calc(var(--u)*10); }
     .ptitle b { font-size: calc(var(--u)*3.2); }
+    .pctrls { gap: calc(var(--u)*1.4); }
+    .prow1 .pbtn { flex: 1; min-width: 0; height: calc(var(--u)*13); font-size: calc(var(--u)*2.1);
+                   flex-direction: column; gap: calc(var(--u)*.6); line-height: 1.1; text-align: center; white-space: normal; }
+    .prow1 .pbtn svg { width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); }
+    .prow2 { height: auto; flex-wrap: wrap; }
+    .prow2 .toggle { flex: 1 1 100%; height: calc(var(--u)*13); }
+    .ccseg { flex: 1 1 100%; }
+    .ccbtns { height: calc(var(--u)*11); }
+    .ccbtns .pbtn { font-size: calc(var(--u)*2.3); }
   }
 </style>
 
