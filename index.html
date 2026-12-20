@@ -660,8 +660,10 @@ function runSearch(q) {
         } else {
           st.items = await khlSearch(q);               // אחרת: חיפוש טקסט חופשי (נושא/מילה)
         }
-      } catch {
-        st.items = search(q, null); st.emptyMsg = `לא הצלחתי לחפש כרגע · «${q}»`;
+      } catch (e) {
+        st.items = [];
+        st.error = (e && e.message) ? String(e.message) : 'שגיאה';
+        st.emptyMsg = `לא הצלחתי לחפש כרגע · ${st.error}`;
       }
       st.loading = false; if (S.list === st) renderList();
     })();
@@ -755,9 +757,35 @@ function listenDone() {
   if (t && $('listen').classList.contains('on')) { H.pop(); runSearch(t); }
   else back();
 }
+const nativeVoice = () => !!(window.SabaNative && window.SabaNative.startVoice);
+/* תוצאות הדיבור המקומי של אנדרואיד מגיעות לכאן */
+window.onVoice = res => {
+  if (!$('listen').classList.contains('on')) return;
+  const type = res && res.type;
+  if (type === 'partial' || type === 'final') {
+    const t = (res.text || '').trim();
+    if (t) { S.heardText = t; $('heard').textContent = `«${t}»`; }
+    if (type === 'final') {
+      if (t) setTimeout(() => { if ($('listen').classList.contains('on')) { H.pop(); runSearch(t); } }, 400);
+      else listenState(false, 'לא שמעתי כלום', 'אפשר לנסות שוב', RETRY);
+    }
+  } else if (type === 'error') {
+    const m = res.error === 'permission' ? 'אין הרשאה למיקרופון'
+            : res.error === 'unavailable' ? 'הדיבור לא זמין במכשיר הזה'
+            : res.error === 'nomatch' ? 'לא שמעתי כלום'
+            : 'לא הצלחתי לשמוע';
+    listenState(false, m, 'אפשר לנסות שוב, או לחפש בכתיבה', RETRY);
+  }
+};
 function startListen() {
   $('heard').textContent = ''; S.heardText = '';
   show('listen');
+  if (nativeVoice()) {                                   // בטאבלט: מנוע הדיבור של אנדרואיד
+    listenState(true, 'אני מקשיב…', 'דבר, ובסוף לחץ «חפש עכשיו»', LISTEN_BTNS);
+    try { window.SabaNative.startVoice(); }
+    catch { listenState(false, 'לא הצלחתי להפעיל מיקרופון', 'אפשר לנסות שוב', RETRY); }
+    return;
+  }
   if (!SR) return listenState(false, 'החיפוש בדיבור לא זמין כאן', 'אפשר לחפש בכתיבה', TO_TYPE);
   listenState(true, 'אני מקשיב…', 'דבר, ובסוף לחץ «חפש עכשיו»', LISTEN_BTNS);
   let finalText = '';
@@ -777,7 +805,10 @@ function startListen() {
       H.pop(); runSearch(finalText); }, 600); };   // מסך ההקשבה לא נשאר בערימה
   try { rec.start(); } catch { S.rec = null; listenState(false, 'לא הצלחתי להפעיל מיקרופון', 'אפשר לנסות שוב', RETRY); }
 }
-function stopListen() { const r = S.rec; S.rec = null; if (r) try { r.abort(); } catch {} }
+function stopListen() {
+  if (nativeVoice()) { try { window.SabaNative.stopVoice(); } catch {} }
+  const r = S.rec; S.rec = null; if (r) try { r.abort(); } catch {}
+}
 
 /* ===================== נגן =====================
    שיעור עם כתובת שמע (audio) מתנגן באמת. שיעורי הדוגמה, שאין להם שמע, רק סופרים זמן. */
@@ -949,7 +980,9 @@ document.addEventListener('click', e => {
   else if (d.chip) runSearch(d.chip);
   else if (d.lesson) openLesson(+d.lesson);
   else if (d.topic) openList(LESSONS.filter(l => l.topic === +d.topic), TOPICS[d.topic], 'אין עדיין שיעורים בנושא הזה');
-  else if (d.rabbi) openList(LESSONS.filter(l => l.rabbi === +d.rabbi), RABBIS[d.rabbi], 'אין עדיין שיעורים לרב הזה', +d.rabbi);
+  else if (d.rabbi) { const i = +d.rabbi;
+    if (khlOn()) runSearch(RABBIS[i]);                    // בטאבלט: שיעורים אמיתיים של הרב מקול הלשון
+    else openList(LESSONS.filter(l => l.rabbi === i), RABBIS[i], 'אין עדיין שיעורים לרב הזה', i); }
 });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
