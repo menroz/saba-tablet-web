@@ -447,7 +447,7 @@
           <button class="pbtn" data-act="vol+"><i data-ico="volUp"></i><span>חזק יותר</span></button>
           <button class="pbtn" data-act="vol-"><i data-ico="volDown"></i><span>חלש יותר</span></button>
           <button class="pbtn" data-act="rew"><i data-ico="rew"></i><span>חצי דקה אחורה</span></button>
-          <button class="pbtn slow" data-act="slow" id="pSlow"><i data-ico="slow"></i><span>לאט</span></button>
+          <button class="pbtn slow" data-act="slow" id="pSlow"><i data-ico="slow"></i><span id="pSlowLabel">יותר לאט</span></button>
         </div>
         <div class="prow prow2">
           <button class="pbtn big toggle" data-act="toggle" id="pToggle"></button>
@@ -1131,6 +1131,7 @@ function renderPlayer() {
   $('pFav').classList.toggle('on', fav);
   $('pFav').innerHTML = ICO.star + (fav ? 'אהוב ✓' : 'אהבתי');
   $('pSlow').classList.toggle('on', S.rate === 0.75);
+  $('pSlowLabel').textContent = S.rate === 1 ? 'יותר לאט' : 'מהירות רגילה';
   const ccOK = captionsAvailable();
   document.querySelectorAll('#player [data-cc]').forEach(b => {
     b.classList.toggle('on', ccOK && b.dataset.cc === S.cc); b.disabled = !ccOK;
