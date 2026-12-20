@@ -259,6 +259,11 @@
              overflow: auto; padding-inline: calc(var(--u)*.5); }
   .sethint { margin: 0; font-weight: 400; font-size: calc(var(--u)*2.6); line-height: 1.3; color: #41586a; }
   .seth { font-size: calc(var(--u)*3); font-weight: 800; margin-top: calc(var(--u)*1); }
+  .srcpick { display: flex; gap: calc(var(--u)*1.4); }
+  .srcbtn { flex: 1; height: calc(var(--u)*8); font-size: calc(var(--u)*2.9); font-weight: 700;
+            background: #fff; border: calc(var(--u)*.22) solid var(--line); border-radius: calc(var(--u)*1.8); }
+  .srcbtn.on { background: var(--gold); color: #10263d; border-color: var(--gold); }
+  .srcbtn.on::before { content: "✓ "; }
   .setlist { display: flex; flex-direction: column; gap: calc(var(--u)*1.4); }
   .setrow { display: flex; align-items: center; gap: calc(var(--u)*1.4); background: #fff;
             border: calc(var(--u)*.22) solid var(--line); border-radius: calc(var(--u)*1.8);
@@ -319,6 +324,8 @@
     .card .badge { font-size: calc(var(--u)*1.8); }
     .card .meta b { font-size: calc(var(--u)*3.1); }
     .card .meta em { font-size: calc(var(--u)*2.5); }
+    .srcpick { flex-direction: column; }
+    .srcbtn { height: calc(var(--u)*8.5); font-size: calc(var(--u)*3.2); }
     .setrow { flex-wrap: wrap; }
     .setname { flex: 1 1 100%; font-size: calc(var(--u)*3.4); margin-bottom: calc(var(--u)*1); }
     .sbtn { flex: 1; height: calc(var(--u)*8); font-size: calc(var(--u)*2.9); }
@@ -390,8 +397,12 @@
 
   <!-- הגדרות: עריכת הרבנים במסך הראשי -->
   <section class="view" id="settings">
-    <h1>הרבנים במסך הראשי</h1>
+    <h1>הגדרות</h1>
     <div class="setwrap">
+      <div class="seth">מאיפה להביא שיעורים</div>
+      <div class="srcpick" id="srcPick"></div>
+      <p class="sethint" id="srcHint"></p>
+      <div class="seth">הרבנים במסך הראשי</div>
       <p class="sethint">בחרו אילו רבנים יופיעו במסך הראשי, ובאיזה סדר. סדר משנים עם החצים ▲▼, מסירים עם «הסר», ומוסיפים רב חדש מהרשימה למטה. אפשר עד 4 רבנים.</p>
       <div class="setlist" id="setList"></div>
       <div class="seth">הוספת רב</div>
@@ -444,6 +455,7 @@
     <div class="pscreen" id="pscreen">
       <div class="pposter" id="pposter"><span data-ico="book"></span></div>
       <video id="vid" playsinline></video>
+      <div id="ytbox"><div id="ytp"></div><div id="ytshield"></div><div id="ytveil"></div></div>
       <div class="psrc" id="psrc"></div>
       <div class="pvmsg" id="vmsg"></div>
       <div class="ptopbar">
@@ -508,6 +520,17 @@
   #vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
   #player.vidmode #vid { display: block; }
   #player.vidmode .pposter { display: none; }
+
+  /* נגן יוטיוב מוטמע: תופס את אזור התצוגה; מכסה תחתון שומר מקום לכתוביות מעל הכפתורים,
+     שכבת-מגן בולעת לחיצות כדי שאי אפשר יהיה לצאת מהסרטון, ומסך-כיסוי מסתיר הצעות כשעוצרים. */
+  #ytbox { position: absolute; inset: 0 0 var(--pctrl-h, 0) 0; display: none; background: #000; }
+  #player.ytmode #ytbox { display: block; }
+  #player.ytmode .pposter { display: none; }
+  #ytp, #ytbox iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #ytshield { position: absolute; inset: 0; z-index: 1; background: transparent; }
+  #ytveil { position: absolute; inset: 0; z-index: 2; display: none; background: #0b1a26 center/cover no-repeat; }
+  #ytveil.on { display: block; }
+  #ytveil::after { content: ""; position: absolute; inset: 0; background: rgba(8,16,24,.5); }
   .pposter { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold-soft);
              background: radial-gradient(circle at 50% 34%, rgba(255,255,255,.08), transparent 55%),
                          linear-gradient(160deg, #1b4a70, #0f2d47 70%); }
@@ -554,14 +577,14 @@
 
   @media (orientation: portrait) {
     .ptitle b { font-size: calc(var(--u)*3.2); }
-    .pctrls { gap: calc(var(--u)*1.4); }
-    .prow1 .pbtn { flex: 1; min-width: 0; height: calc(var(--u)*13); font-size: calc(var(--u)*2.1);
+    .pctrls { gap: calc(var(--u)*1.1); padding-bottom: calc(var(--u)*1.4); }
+    .prow1 .pbtn { flex: 1; min-width: 0; height: calc(var(--u)*11); font-size: calc(var(--u)*2.1);
                    flex-direction: column; gap: calc(var(--u)*.6); line-height: 1.1; text-align: center; white-space: normal; }
-    .prow1 .pbtn svg { width: calc(var(--u)*3.4); height: calc(var(--u)*3.4); }
-    .prow2 { height: auto; flex-wrap: wrap; }
-    .prow2 .toggle { flex: 1 1 100%; height: calc(var(--u)*13); }
+    .prow1 .pbtn svg { width: calc(var(--u)*3.2); height: calc(var(--u)*3.2); }
+    .prow2 { height: auto; flex-wrap: wrap; gap: calc(var(--u)*1.1); }
+    .prow2 .toggle { flex: 1 1 100%; height: calc(var(--u)*10); }
     .ccseg { flex: 1 1 100%; }
-    .ccbtns { height: calc(var(--u)*11); }
+    .ccbtns { height: calc(var(--u)*9); }
     .ccbtns .pbtn { font-size: calc(var(--u)*2.3); }
   }
 </style>
@@ -581,7 +604,7 @@ const LESSONS = [
   ['סיפורי צדיקים לשולחן שבת', 3, 5, 27], ['הכנה לחג הפסח', 1, 3, 31], ['המסר של פרשת השבוע', 0, 0, 43],
   ['דף יומי · מסכת ברכות', 4, 2, 44], ['חינוך ילדים בדרך התורה', 2, 4, 37], ['הלכות כשרות המטבח', 5, 2, 29],
   ['שמחת החיים והאמונה', 6, 1, 33], ['מעלת השבת הקדושה', 6, 0, 36], ['תשובה מאהבה', 7, 4, 41],
-].map(([title, rabbi, topic, minutes], id) => ({ id, title, rabbi, topic, minutes }));
+].map(([title, rabbi, topic, minutes], id) => ({ id, key: 'demo:' + id, title, rabbi, topic, minutes }));
 const FOR_SABA  = [1, 2, 8, 12, 10, 11];    // שיעורים שהמשפחה בחרה לסבא
 const FOR_SAVTA = [0, 3, 9, 15, 4, 6];      // שיעורים שהמשפחה בחרה לסבתא
 const SUGGEST = ['אמונה', 'שבת', 'תפילה', 'פרשת השבוע'];   // מילות חיפוש מוכנות מעל המקלדת
@@ -593,8 +616,11 @@ const kolAudio = fileId => { const id8 = String(fileId).padStart(8, '0');
 /* בדיקת מקור: ‎index.html?kol=<מזהה שיעור>‎ פותח את הנגן עם השיעור הזה. ‎?audio=<כתובת>‎ לבדיקה עם קובץ אחר. */
 const QS = new URLSearchParams(location.search);
 const TEST_AUDIO = /^\d{1,8}$/.test(QS.get('kol') || '') ? kolAudio(QS.get('kol')) : QS.get('audio');
-if (TEST_AUDIO) LESSONS.push({ id: LESSONS.length, title: (QS.get('t') || 'שיעור בדיקה').slice(0, 80), by: (QS.get('by') || '').slice(0, 40),
+if (TEST_AUDIO) LESSONS.push({ id: LESSONS.length, key: 'test:audio', source: 'khl', title: (QS.get('t') || 'שיעור בדיקה').slice(0, 80), by: (QS.get('by') || '').slice(0, 40),
                                rabbi: -1, topic: -1, minutes: 0, audio: TEST_AUDIO });
+const YT_TEST = (QS.get('yt') || '').match(/^[\w-]{11}$/) ? QS.get('yt') : null;
+if (YT_TEST) LESSONS.push({ id: LESSONS.length, key: 'yt:' + YT_TEST, source: 'yt', title: (QS.get('t') || 'סרטון בדיקה').slice(0, 100),
+                            by: (QS.get('by') || 'יוטיוב').slice(0, 40), rabbi: -1, topic: -1, minutes: 0, ytId: YT_TEST, hasVideo: true });
 
 /* =====================================================================
    חיפוש חופשי אמיתי בכל מאגר קול הלשון.
@@ -608,6 +634,8 @@ const FAMILY = {
   onlyHebrew: true,    // רק שיעורים בעברית (מוציא אנגלית, למשל שטיינזלץ באנגלית)
   blockRavIds: [],     // מזהי רבנים להסתיר (UserId של קול הלשון), למשל [123, 456]
   blockWords: [],      // מילים שאם מופיעות בכותרת/שם הרב — השיעור לא יוצג
+  ytChannels: [],      // אם מלא: רק הערוצים האלה ביוטיוב (channelId). ריק = כל מה שהמחזק מסנן
+  blockChannelIds: [], // ערוצי יוטיוב להסתיר (channelId)
 };
 
 const KHL = 'https://www.kolhalashon.com/api/';
@@ -646,12 +674,13 @@ function khlToLesson(x) {
   const hasVideo = !!kf(x, 'HasVideo', 'IsVideo', 'Video');
   const hasAudioRaw = kf(x, 'HasAudio', 'IsAudio', 'Audio');
   const hasAudio = hasAudioRaw == null ? !!fileId : !!hasAudioRaw;   // אם השדה חסר — נניח שיש שמע לפי המזהה
-  const l = { id: LESSONS.length,
+  const l = { id: LESSONS.length, key: 'khl:' + fileId, source: 'khl',
     title: String(kf(x, 'TitleHebrew', 'Title', 'MainTopicHebrew', 'ShiurName', 'Name') || 'שיעור').slice(0, 100),
     by: String(kf(x, 'UserNameHebrew', 'RavName', 'RavNameHebrew', 'Rav', 'Lecturer') || 'קול הלשון').slice(0, 40),
     rabbi: -1, topic: -1, minutes: khlMinutes(kf(x, 'ShiurDuration', 'Duration', 'Length', 'PlayTime')),
     audio: hasAudio && fileId ? kolAudio(fileId) : null, fileId,
     ravId: kf(x, 'UserId', 'RavId', 'UserID'), lang: kf(x, 'LanguageId', 'LangId', 'Language'), hasVideo };
+  const ex = LESSONS.find(o => o.key === l.key); if (ex) return ex;
   LESSONS.push(l); return l;
 }
 /* חיפוש לפי שם רב (מחזיר רבנים), ואז השיעורים של הרב — ממוינים מהחדש. */
@@ -681,6 +710,56 @@ async function khlVideoSrc(fileId) {
   let d = null; try { d = JSON.parse(r.body); } catch {}
   const src = d && typeof d.src === 'string' && /^https:\/\//.test(d.src) ? d.src : null;
   return { src, status: r.status || r.error || '?' };
+}
+
+/* ===================== יוטיוב דרך המחזק =====================
+   חיפוש סרטונים כשרים דרך המחזק (hamchazek.com). הבקשה יוצאת מהמעטפת (SabaNative),
+   כמו קול הלשון. בתצוגה מקדימה אין גשר — נופלים לנתוני דוגמה אמיתיים. קריאה בלבד. */
+const HAM = 'https://hamchazek.com/api/search?q=';
+const ytOn = () => khlOn() && !S.ytDead;
+const YT_DEMO = [
+  { id: '_NgR9IIwtw0', kind: 'video', title: 'המלך אסא ומלחמת מיליון הכושים – אמונה וביטחון | מלכים א פרק ט״ו | הרב אליהו עמר', channelTitle: 'הרב אליהו עמר', durationSeconds: 2290, thumbnails: { medium: 'https://i.ytimg.com/vi/_NgR9IIwtw0/mqdefault.jpg' }, isLiveNow: false },
+  { id: 'NG04Y1OsZCk', kind: 'video', title: 'הרב אלמוג לוי - אמונה וביטחון בה׳, הכוח להתמודד עם כל ניסיון', channelTitle: 'הרב אלמוג לוי - הערוץ הרשמי', durationSeconds: 3071, thumbnails: { medium: 'https://i.ytimg.com/vi/NG04Y1OsZCk/mqdefault.jpg' }, isLiveNow: false },
+  { id: '0yMwE4D6PQ4', kind: 'video', title: 'דוד המלך - אמונה וביטחון בתוך המשברים והשעות הקשות | הרב ציון אלגרבלי', channelTitle: 'הרב ציון אלגרבלי', durationSeconds: 3499, thumbnails: { medium: 'https://i.ytimg.com/vi/0yMwE4D6PQ4/mqdefault.jpg' }, isLiveNow: false },
+  { id: 'Ck5VWrE2i9Q', kind: 'video', title: 'פרשת לך לך | אבותינו עקרים היו | למה הקב״ה מחסיר מאיתנו דברים? | הרב איתי בן אהרון', channelTitle: 'הרב איתי בן אהרון', durationSeconds: 2072, thumbnails: { medium: 'https://i.ytimg.com/vi/Ck5VWrE2i9Q/mqdefault.jpg' }, isLiveNow: false },
+  { id: 'V1rYlpzOjUk', kind: 'video', title: 'הרב אייל עמרמי - שום מזיק לא יוכל לגעת בך! מה הסוד? שיעור על אמונה וביטחון', channelTitle: 'עניינים ברומו של עולם', durationSeconds: 3340, thumbnails: { medium: 'https://i.ytimg.com/vi/V1rYlpzOjUk/mqdefault.jpg' }, isLiveNow: false },
+  { id: 'br-b6KFyJIM', kind: 'video', title: 'הרב יוסף דלויה | שבת, תפילה ואמונה | שיעור מרכזי', channelTitle: 'הרב יוסף דלויה', durationSeconds: 3206, thumbnails: { medium: 'https://i.ytimg.com/vi/br-b6KFyJIM/mqdefault.jpg' }, isLiveNow: false },
+];
+function ytAllowed(x) {
+  if (!x || !/^[\w-]{11}$/.test(x.id || '')) return false;
+  if (x.kind === 'short' || x.isLiveNow) return false;
+  if ((x.durationSeconds || 0) < 120) return false;                 // בלי קטעים קצרצרים
+  const chan = x.channelId || '';
+  if (FAMILY.ytChannels.length && !FAMILY.ytChannels.includes(chan)) return false;
+  if (FAMILY.blockChannelIds.includes(chan)) return false;
+  const hay = (x.title || '') + ' ' + (x.channelTitle || '');
+  if (FAMILY.blockWords.some(w => w && hay.includes(w))) return false;
+  if (FAMILY.onlyHebrew && !/[\u0590-\u05FF]/.test(x.title || '')) return false;
+  return true;
+}
+function ytToLesson(x) {
+  const key = 'yt:' + x.id;
+  const ex = LESSONS.find(o => o.key === key); if (ex) return ex;
+  const th = (x.thumbnails && (x.thumbnails.medium || x.thumbnails.high)) || '';
+  const l = { id: LESSONS.length, key, source: 'yt', ytId: x.id,
+    title: String(x.title || 'שיעור').slice(0, 100), by: String(x.channelTitle || 'יוטיוב').trim().slice(0, 40),
+    rabbi: -1, topic: -1, minutes: Math.round((x.durationSeconds || 0) / 60),
+    hasVideo: true, thumb: /^https:\/\/i\.ytimg\.com\//.test(th) ? th : '' };
+  LESSONS.push(l); return l;
+}
+async function ytSearch(q) {
+  if (!khlOn()) {                                   // תצוגה מקדימה — נתוני דוגמה
+    const toks = String(q || '').split(/\s+/).filter(Boolean);
+    const ok = YT_DEMO.filter(ytAllowed);
+    const scored = ok.map(x => ({ x, n: toks.filter(t => (x.title + ' ' + x.channelTitle).includes(t)).length }));
+    const hit = scored.filter(s => s.n > 0).sort((a, b) => b.n - a.n);
+    return (hit.length ? hit.map(s => s.x) : ok).map(ytToLesson);
+  }
+  const r = await khlAsk('GET', HAM + encodeURIComponent(q));
+  if (r && typeof r.error === 'string' && /SecurityException|כתובת לא מורשית/.test(r.error)) { S.ytDead = true; return []; }
+  let data = null; try { data = JSON.parse(r.body); } catch {}
+  if (!data) throw new Error((r && r.error) || ('status ' + (r && r.status)));
+  return (data.results || []).filter(ytAllowed).slice(0, 60).map(ytToLesson);
 }
 
 /* ===================== אייקונים ===================== */
@@ -723,8 +802,28 @@ let HOME_RABBIS = (() => { const v = store.get('homeRabbis', null);
 const saveHomeRabbis = () => store.set('homeRabbis', HOME_RABBIS);
 const S = { scope: null, list: null, typed: '', cur: null, pos: 0, playing: false, timer: null,
             volume: store.get('vol', 7), rate: store.get('rate', 1), cc: store.get('cc', 'off'),
-            media: 'demo', seek: 0, rec: null };
+            media: 'demo', seek: 0, rec: null, ytDead: false, ytcc: 'unknown', source: store.get('source', 'all') };
 const lessonsOf = ids => ids.map(id => LESSONS[id]).filter(Boolean);
+/* מזהה יציב לכל שיעור (demo:/khl:/yt:) — כך ש"לאחרונה", "אהובים" ומיקום הניגון
+   מצביעים תמיד על אותו שיעור גם אחרי רענון, ולא מתבלבלים בין שיעורים אמיתיים. */
+function lessonByKey(key) {
+  if (key == null) return null;
+  let l = LESSONS.find(x => x.key === key);
+  if (l) return l;
+  const meta = store.get('lessonMeta', {})[key];
+  if (!meta) return null;
+  l = Object.assign({}, meta, { id: LESSONS.length, key });
+  LESSONS.push(l); return l;
+}
+const lessonsByKeys = keys => keys.map(lessonByKey).filter(Boolean);
+function saveMeta(l) {
+  if (!l || !l.key || String(l.key).startsWith('demo:')) return;   // שיעורי דוגמה קבועים — אין צורך לשמור
+  const m = store.get('lessonMeta', {});
+  const { id, ...rest } = l; m[l.key] = rest;
+  const keep = new Set([...store.get('recent', []), ...store.get('favs', []), l.key]);
+  for (const k of Object.keys(m)) if (!keep.has(k)) delete m[k];
+  store.set('lessonMeta', m);
+}
 const speaker = l => RABBIS[l.rabbi] ?? (l.by || (l.audio ? 'קול הלשון' : ''));
 const who = l => [speaker(l), l.minutes ? l.minutes + ' דקות' : ''].filter(Boolean).join(' · ');
 const label = l => `<b>${l.title}</b><small>${who(l)}${l.hasVideo ? ' · וידאו' : ''}</small>`;
@@ -739,7 +838,7 @@ function cardHtml(l) {
   const dur = l.minutes ? l.minutes + ' דק׳' : '';
   const tag = l.hasVideo ? 'וידאו' : '';
   const img = l.thumb ? `<img src="${esc(l.thumb)}" alt="" onerror="this.remove()">` : '';
-  return `<button class="card" data-lesson="${l.id}">`
+  return `<button class="card" data-lesson="${esc(l.key)}">`
     + `<span class="poster" style="--pa:${a};--pb:${b}">${img}`
     + (dur ? `<span class="badge">${dur}</span>` : '')
     + (tag ? `<span class="vtag">${tag}</span>` : '')
@@ -771,10 +870,10 @@ function renderHome() {
   el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   $('nSaba').textContent = FOR_SABA.length + ' שיעורים';
   $('nSavta').textContent = FOR_SAVTA.length + ' שיעורים';
-  const l = lessonsOf(store.get('recent', []))[0];
+  const l = lessonsByKeys(store.get('recent', []))[0];
   const b = $('resumeBtn');
   b.classList.toggle('empty', !l);
-  b.innerHTML = `<i class="dark">${ICO.play}</i><span>המשך מהיכן שעצרתי<small>${l ? l.title + ' · ' + RABBIS[l.rabbi] : 'עוד לא התחלת שיעור'}</small></span>`;
+  b.innerHTML = `<i class="dark">${ICO.play}</i><span>המשך מהיכן שעצרתי<small>${l ? esc(l.title) + (speaker(l) ? ' · ' + esc(speaker(l)) : '') : 'עוד לא התחלת שיעור'}</small></span>`;
 }
 
 /* פתיחת רב ממסך הראשי: בטאבלט — חיפוש אמיתי בקול הלשון; בתצוגה — נתוני דוגמה. */
@@ -787,8 +886,14 @@ function openRabbi(name) {
 
 /* ===================== הגדרות: עריכת הרבנים במסך הראשי ===================== */
 function openSettings() { go(() => { renderSettings(); show('settings'); }); }
+const SRC_OPTS = [['all', 'מכל המאגרים'], ['yt', 'רק יוטיוב'], ['khl', 'רק קול הלשון']];
+const SRC_HINT = { all: 'קודם יוטיוב — כי שם יש כתוביות ותרגום. קול הלשון רק למה שאין ביוטיוב.',
+                   yt: 'רק סרטונים מיוטיוב (עם כתוביות ותרגום).', khl: 'רק שיעורי שמע מקול הלשון (בלי כתוביות).' };
 function renderSettings() {
   S.typeMode = 'search';
+  $('srcPick').innerHTML = SRC_OPTS.map(([v, t]) =>
+    `<button class="srcbtn${S.source === v ? ' on' : ''}" data-src="${v}">${t}</button>`).join('');
+  $('srcHint').textContent = SRC_HINT[S.source] || '';
   const hr = HOME_RABBIS;
   $('setList').innerHTML = hr.map((name, i) =>
     `<div class="setrow">
@@ -896,36 +1001,56 @@ function suggestRabbi(q) {
   RABBIS.forEach((r, i) => { const s = matchScore(qw, toks(r)); if (s > bestScore) { bestScore = s; bestIdx = i; } });
   return bestScore >= 2 ? bestIdx : null;
 }
+/* ===================== מנוע בחירת המאגר =====================
+   חיפוש אצל רב מסוים (scope) נשאר בקול הלשון. חיפוש חופשי עובר לפי בחירת המאגר:
+   "מכל המאגרים" מביא קודם יוטיוב (יש בו כתוביות), ומוסיף מקול הלשון רק מה שאין ביוטיוב. */
+async function khlFind(q) {
+  if (!khlOn()) return { key: 'khl', items: search(q, null).filter(l => l.source !== 'yt'), title: '' };
+  const ravs = await khlRavs(q);                 // קודם: האם זה שם של רב?
+  if (ravs.length) { const rav = ravs[0];
+    return { key: 'khl', items: await khlRavShiurim(rav.UserId), title: rav.RavSearchNameHebrew || '' }; }
+  return { key: 'khl', items: await khlSearch(q), title: '' };
+}
+async function ytFind(q) { return { key: 'yt', items: await ytSearch(q), title: '' }; }
+const SOURCES = [
+  { key: 'yt',  name: 'יוטיוב',     find: ytFind,  on: () => !S.ytDead },
+  { key: 'khl', name: 'קול הלשון', find: khlFind, on: () => true },
+];
+const _tok = s => String(s || '').toLowerCase().replace(/[^\u0590-\u05FF\w ]/g, ' ').split(/\s+/).filter(w => w.length > 1);
+function sameLesson(a, b) {                       // האם שיעור קול-הלשון כבר מופיע ביוטיוב
+  const A = new Set(_tok(a)); if (!A.size) return false;
+  const B = new Set(_tok(b)); let hit = 0; A.forEach(w => { if (B.has(w)) hit++; });
+  return hit / A.size >= 0.6;
+}
 function runSearch(q) {
   const sc = S.scope;
   S.lastQuery = q;
-  const title = (sc == null ? '' : RABBIS[sc] + ' · ') + 'חיפוש: ' + q;
-  if (khlOn() && sc == null) {                 // בטאבלט: חיפוש אמיתי בכל מאגר קול הלשון
-    const st = { items: [], title, emptyMsg: `לא מצאתי שיעורים על «${q}»`, scope: null, page: 0, loading: true };
-    go(() => { S.list = st; S.scope = null; renderList(); show('results'); });
-    (async () => {
-      try {
-        const ravs = await khlRavs(q);               // קודם: האם זה שם של רב?
-        if (ravs.length) {
-          const rav = ravs[0];
-          st.items = await khlRavShiurim(rav.UserId);  // השיעורים שלו, מהחדש לישן
-          st.title = rav.RavSearchNameHebrew || title;
-          st.emptyMsg = `לא מצאתי שיעורים אצל ${rav.RavSearchNameHebrew || q}`;
-        } else {
-          st.items = await khlSearch(q);               // אחרת: חיפוש טקסט חופשי (נושא/מילה)
-        }
-      } catch (e) {
-        st.items = [];
-        st.error = (e && e.message) ? String(e.message) : 'שגיאה';
-        st.failed = true;
-        st.emptyMsg = 'החיפוש לא זמין כרגע';          // לא נופלים לדוגמה — מודיעים בבירור
-      }
-      st.loading = false; if (S.list === st) renderList();
-    })();
-  } else {
-    openList(search(q, sc), title, `לא מצאתי שיעורים על «${q}»`, sc);
+  if (sc != null) {                              // חיפוש אצל רב מסוים — קול הלשון/דוגמה
+    return openList(search(q, sc), RABBIS[sc] + ' · חיפוש: ' + q, `לא מצאתי שיעורים על «${q}»`, sc);
   }
+  const chosen = SOURCES.filter(s => (S.source === 'all' || S.source === s.key) && s.on());
+  const st = { items: [], title: 'חיפוש: ' + q, emptyMsg: `לא מצאתי שיעורים על «${q}»`,
+               scope: null, page: 0, loading: true, loadingMsg: 'מחפש שיעורים…' };
+  go(() => { S.list = st; S.scope = null; renderList(); show('results'); });
+  (async () => {
+    const got = {}; let anyOk = false, lastErr = null;
+    for (const s of chosen) {
+      try { const r = await s.find(q); got[s.key] = r; anyOk = true; } catch (e) { lastErr = e; }
+    }
+    let items = [];
+    if (got.yt) items = items.concat(got.yt.items);
+    if (got.khl) {
+      const extra = got.yt ? got.khl.items.filter(k => !got.yt.items.some(y => sameLesson(k.title, y.title + ' ' + y.by)))
+                           : got.khl.items;
+      items = items.concat(extra);
+    }
+    st.items = items; st.loading = false;
+    if (got.khl && got.khl.title) st.title = got.khl.title;
+    if (!items.length && !anyOk) { st.failed = true; st.error = lastErr && lastErr.message; st.emptyMsg = 'החיפוש לא זמין כרגע'; }
+    if (S.list === st) renderList();
+  })();
 }
+function setSource(v) { S.source = v; store.set('source', v); if ($('settings').classList.contains('on')) renderSettings(); }
 function openList(items, title, emptyMsg, scope = null) {
   const st = { items, title, emptyMsg, scope, page: 0 };
   go(() => { S.list = st; S.scope = scope; renderList(); show('results'); });
@@ -936,7 +1061,7 @@ function renderList() {
     $('resTitle').textContent = L.title;
     $('list').style.display = $('pager').style.display = 'none';
     $('none').style.display = '';
-    $('none').innerHTML = `<div>מחפש שיעורים בקול הלשון…</div>`;
+    $('none').innerHTML = `<div>${esc(L.loadingMsg || 'מחפש שיעורים…')}</div>`;
     return;
   }
   const pages = Math.max(1, Math.ceil(L.items.length / PER_PAGE));
@@ -1093,31 +1218,33 @@ const au = $('au'), vid = $('vid');
 let vidSeq = 0;
 const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
-const media = () => S.media === 'video' ? vid : S.media === 'audio' ? au : null;
+const media = () => S.media === 'video' ? vid : S.media === 'audio' ? au : S.media === 'yt' ? ytm : null;
 const lenOf = () => { const m = media(); return m ? (isFinite(m.duration) ? m.duration : 0) : S.cur.minutes * 60; };
-function savePos() { const p = store.get('pos', {}); p[S.cur.id] = Math.floor(S.pos); store.set('pos', p); }
+function savePos() { const p = store.get('pos', {}); p[S.cur.key] = Math.floor(S.pos); store.set('pos', p); }
 function pmsg(t) { const el = $('vmsg'); el.textContent = t || ''; el.classList.toggle('on', !!t); }
 const onAir = kind => S.media === kind && $('player').classList.contains('on');
 
-function openLesson(id) {
-  const l = LESSONS[id];
+function openLesson(key) {
+  const l = lessonByKey(key);
   if (!l) return;
-  store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 9));
+  store.set('recent', [l.key, ...store.get('recent', []).filter(x => x !== l.key)].slice(0, 9));
+  saveMeta(l);
   go(() => {
     S.cur = l;
-    S.media = l.hasVideo ? 'video' : (l.audio ? 'audio' : 'demo');
-    const saved = store.get('pos', {})[id] || 0;
+    S.media = l.source === 'yt' ? 'yt' : (l.hasVideo ? 'video' : (l.audio ? 'audio' : 'demo'));
+    const saved = store.get('pos', {})[l.key] || 0;
     S.pos = (S.media === 'demo' && saved >= l.minutes * 60 - 5) ? 0 : saved;
     S.seek = S.pos;
-    $('pWhat').textContent = l.title; $('pWho').textContent = who(l);
+    const srcName = l.source === 'yt' ? 'יוטיוב' : (l.audio ? 'קול הלשון' : '');
+    $('pWhat').textContent = l.title;
+    $('pWho').textContent = [srcName, who(l)].filter(Boolean).join(' · ');
     $('player').classList.toggle('vidmode', S.media === 'video');
-    const src = $('psrc');
-    src.className = 'psrc' + (l.source === 'yt' ? ' yt' : '');
-    src.innerHTML = l.source === 'yt' ? ICO.play + 'יוטיוב' : ICO.book + 'קול הלשון';
-    src.style.display = S.media === 'demo' ? 'none' : '';
-    au.pause(); au.removeAttribute('src'); vid.pause?.(); vid.removeAttribute('src');
+    $('player').classList.toggle('ytmode', S.media === 'yt');
+    $('psrc').style.display = 'none';
+    au.pause(); au.removeAttribute('src'); vid.pause?.(); vid.removeAttribute('src'); ytStop();
     pmsg(''); show('player');
-    if (S.media === 'video') { S.playing = true; startVideo(l); }
+    if (S.media === 'yt') { S.playing = true; startYt(l); }
+    else if (S.media === 'video') { S.playing = true; startVideo(l); }
     else if (S.media === 'audio') { au.src = l.audio; au.volume = S.volume / 10; au.playbackRate = S.rate; pmsg('טוען את השיעור…'); play(); }
     else play();                                   // דוגמה: טיימר בלבד
     renderPlayer();
@@ -1132,6 +1259,122 @@ async function startVideo(l) {
   if (!res.src) { pmsg('אי אפשר לפתוח את הווידאו · קוד ' + res.status); S.playing = false; renderPlayer(); return; }
   vid.src = res.src; applyCaptions(); vid.play?.().catch(() => {});
 }
+
+/* ---------- נגן יוטיוב מוטמע (דרך המחזק), עם אותם כפתורים גדולים ---------- */
+let ytApi = null, ytPlayer = null, ytPoll = 0, ytReadyFlag = false, ytccTimer = 0;
+function ytLoadApi() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((resolve, reject) => {
+    if (window.YT && window.YT.Player) return resolve(window.YT);
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch {} resolve(window.YT); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => reject(new Error('api'));
+    document.head.appendChild(s);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) reject(new Error('timeout')); }, 9000);
+  });
+  return ytApi;
+}
+const ytCmd = (fn, ...a) => { try { return ytPlayer && ytPlayer[fn] ? ytPlayer[fn](...a) : undefined; } catch { return undefined; } };
+/* מתאם: מתנהג כמו רכיב מדיה, כך שהכפתורים הקיימים (עצור/המשך, אחורה) עובדים בלי שינוי */
+const ytm = {
+  play() { ytCmd('playVideo'); return Promise.resolve(); },
+  pause() { ytCmd('pauseVideo'); },
+  get readyState() { return ytReadyFlag ? 1 : 0; },
+  get currentTime() { return (ytReadyFlag && ytCmd('getCurrentTime')) || 0; },
+  set currentTime(t) { ytCmd('seekTo', Math.max(0, t), true); },
+  get duration() { const d = ytReadyFlag && ytCmd('getDuration'); return d && isFinite(d) ? d : NaN; },
+};
+function ytStop() {
+  clearInterval(ytPoll); ytPoll = 0; clearTimeout(ytccTimer); ytReadyFlag = false;
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch {} ytPlayer = null; }
+  const v = $('ytveil'); if (v) { v.classList.remove('on'); v.style.backgroundImage = ''; }
+}
+function ytSyncCtrlH() {
+  const h = document.querySelector('.pctrls');
+  $('player').style.setProperty('--pctrl-h', (h ? h.offsetHeight : 0) + 'px');
+}
+async function startYt(l) {
+  const token = ++vidSeq;
+  ytStop(); ytSyncCtrlH(); S.ytcc = 'unknown';
+  const veil = $('ytveil');
+  if (l.thumb) veil.style.backgroundImage = `url("${l.thumb}")`;
+  veil.classList.add('on');                                   // תמונה עד שהסרטון מתחיל
+  pmsg('טוען וידאו…');
+  let YT;
+  try { YT = await ytLoadApi(); }
+  catch { if (token === vidSeq && onAir('yt')) { pmsg('אי אפשר לטעון את נגן יוטיוב'); S.playing = false; renderPlayer(); } return; }
+  if (token !== vidSeq || !onAir('yt')) return;
+  ytReadyFlag = false;
+  ytPlayer = new YT.Player('ytp', {
+    host: 'https://www.youtube-nocookie.com', videoId: l.ytId,
+    playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3,
+      playsinline: 1, modestbranding: 1, hl: 'he', origin: location.origin, start: Math.floor(S.seek || 0),
+      cc_load_policy: S.cc === 'off' ? 0 : 1, cc_lang_pref: S.cc === 'es' ? 'es' : 'iw' },
+    events: {
+      onReady: e => { ytReadyFlag = true;
+        try { e.target.setPlaybackRate(S.rate); e.target.unMute(); e.target.setVolume(S.volume * 10); } catch {}
+        if (S.playing) e.target.playVideo(); else e.target.pauseVideo();
+        applyCaptions(); renderPlayer(); },
+      onStateChange: ytOnState, onError: ytOnError,
+      onApiChange: () => { if (S.cc !== 'off') applyCaptions(); },
+    },
+  });
+}
+function ytOnState(e) {
+  if (!onAir('yt')) return;
+  const st = e.data;                       // 1=מנגן 2=עצור 3=טוען 0=הסתיים
+  if (st === 1) {
+    S.playing = true; pmsg(''); $('ytveil').classList.remove('on');
+    try { ytPlayer.setPlaybackRate(S.rate); } catch {}
+    clearInterval(ytPoll);
+    ytPoll = setInterval(() => {
+      if (!onAir('yt') || S.seek) return;
+      const t = ytCmd('getCurrentTime') || 0, dur = ytCmd('getDuration') || 0;
+      if (dur && t >= dur - 2) { ytCmd('pauseVideo'); S.pos = 0; savePos(); return; }   // לעצור לפני המסך "סרטונים נוספים"
+      if (Math.floor(t) !== Math.floor(S.pos)) { S.pos = t; savePos(); renderPlayer(); }
+    }, 500);
+    renderPlayer();
+  } else if (st === 3) { pmsg('טוען וידאו…'); }
+  else if (st === 2 || st === 0) {
+    S.playing = false; clearInterval(ytPoll); ytPoll = 0;
+    if (st === 0) { S.pos = 0; savePos(); }
+    $('ytveil').classList.add('on'); renderPlayer();
+  }
+}
+function ytOnError(e) {
+  if (!onAir('yt')) return;
+  S.playing = false; clearInterval(ytPoll);
+  const c = e && e.data;
+  pmsg(c === 101 || c === 150 ? 'הסרטון הזה לא מתיר הטמעה' : 'אי אפשר לנגן את הסרטון הזה · קוד ' + c);
+  renderPlayer();
+}
+/* כתוביות יוטיוב: עברית / ספרדית (תרגום אוטומטי) / בלי. זמין רק אחרי שהניגון התחיל. */
+function ytCaptions(mode) {
+  if (!ytPlayer) return;
+  clearTimeout(ytccTimer);
+  if (mode === 'off') { try { ytPlayer.unloadModule('captions'); } catch {} return; }
+  try { ytPlayer.loadModule('captions'); } catch {}
+  ytccTimer = setTimeout(() => {
+    let tracks = [];
+    try { tracks = ytPlayer.getOption('captions', 'tracklist') || []; } catch {}
+    if (!tracks.length) { if (S.ytcc !== 'none') { S.ytcc = 'none'; renderPlayer(); } return; }
+    S.ytcc = 'ok';
+    try { ytPlayer.setOption('captions', 'fontSize', 2); } catch {}
+    const he = tracks.find(t => /^(iw|he)/i.test(t.languageCode || '')) || tracks[0];
+    if (mode === 'es') {
+      const es = tracks.find(t => /^es/i.test(t.languageCode || ''));
+      try {
+        if (es) ytPlayer.setOption('captions', 'track', { languageCode: 'es' });
+        else ytPlayer.setOption('captions', 'track', { languageCode: he.languageCode, translationLanguage: { languageCode: 'es', languageName: 'Spanish' } });
+      } catch {}
+    } else {
+      try { ytPlayer.setOption('captions', 'track', { languageCode: he.languageCode }); } catch {}
+    }
+    renderPlayer();
+  }, 1200);
+}
 function renderPlayer() {
   if (!S.cur) return;
   const len = lenOf();
@@ -1139,7 +1382,7 @@ function renderPlayer() {
   $('pFill').style.width = (len ? Math.min(100, S.pos / len * 100) : 0) + '%';
   $('pToggle').innerHTML = S.playing ? ICO.pause + 'עצור' : ICO.play + (S.pos > 0 ? 'המשך' : 'הפעל');
   $('pToggle').classList.toggle('playing', S.playing);
-  const fav = store.get('favs', []).includes(S.cur.id);
+  const fav = store.get('favs', []).includes(S.cur.key);
   $('pFav').classList.toggle('on', fav);
   $('pFav').innerHTML = ICO.star + (fav ? 'אהוב ✓' : 'אהבתי');
   $('pSlow').classList.toggle('on', S.rate === 0.75);
@@ -1148,10 +1391,10 @@ function renderPlayer() {
   document.querySelectorAll('#player [data-cc]').forEach(b => {
     b.classList.toggle('on', ccOK && b.dataset.cc === S.cc); b.disabled = !ccOK;
   });
-  $('ccLabel').textContent = ccOK ? 'כתוביות (תרגום)' : 'כתוביות — בשיעורי יוטיוב';
+  $('ccLabel').textContent = ccOK ? 'כתוביות (תרגום)' : (S.media === 'yt' ? 'אין כתוביות בשיעור הזה' : 'כתוביות — בשיעורי יוטיוב');
   $('player').classList.toggle('nocc', !ccOK);
 }
-const captionsAvailable = () => S.media === 'video' && !!(vid.textTracks && vid.textTracks.length);
+const captionsAvailable = () => S.media === 'yt' ? (S.ytcc !== 'none') : (S.media === 'video' && !!(vid.textTracks && vid.textTracks.length));
 function play() {
   S.playing = true; clearInterval(S.timer);
   const m = media();
@@ -1171,10 +1414,13 @@ function rewind() {
 function setVolume(d) {
   S.volume = Math.max(0, Math.min(10, S.volume + d)); store.set('vol', S.volume);
   au.volume = S.volume / 10; try { vid.volume = S.volume / 10; } catch {}
+  if (ytPlayer) try { ytPlayer.unMute(); ytPlayer.setVolume(S.volume * 10); } catch {}
 }
-function setRate(r) { S.rate = r; store.set('rate', r); au.playbackRate = r; try { vid.playbackRate = r; } catch {} renderPlayer(); }
+function setRate(r) { S.rate = r; store.set('rate', r); au.playbackRate = r; try { vid.playbackRate = r; } catch {}
+  if (ytPlayer) try { ytPlayer.setPlaybackRate(r); } catch {} renderPlayer(); }
 function setCaptions(mode) { S.cc = mode; store.set('cc', mode); applyCaptions(); renderPlayer(); }
 function applyCaptions() {
+  if (S.media === 'yt') return ytCaptions(S.cc);
   const tt = vid.textTracks || [];
   for (let i = 0; i < tt.length; i++) {
     const lang = (tt[i].language || '').toLowerCase();
@@ -1184,8 +1430,8 @@ function applyCaptions() {
 }
 function toggleFav() {
   let f = store.get('favs', []);
-  f = f.includes(S.cur.id) ? f.filter(x => x !== S.cur.id) : [S.cur.id, ...f];
-  store.set('favs', f); renderPlayer();
+  f = f.includes(S.cur.key) ? f.filter(x => x !== S.cur.key) : [S.cur.key, ...f];
+  store.set('favs', f); saveMeta(S.cur); renderPlayer();
 }
 /* אירועי מדיה — זהים ל-<audio> ול-<video>, לפי מי שפעיל כרגע */
 function wireMedia(el, kind) {
@@ -1224,9 +1470,9 @@ const ACT = {
   'type-swap': () => { H.pop(); S.scope = null; openType(); },
   rabbis: () => openChoose('rabbi'),
   topics: () => openChoose('topic'),
-  resume: () => { const id = store.get('recent', [])[0]; if (id != null) openLesson(id); },
-  recent: () => openList(lessonsOf(store.get('recent', [])), 'שמעתי לאחרונה', 'עוד לא שמעת שיעורים'),
-  favs: () => openList(lessonsOf(store.get('favs', [])), 'שיעורים אהובים', 'עוד אין שיעורים אהובים'),
+  resume: () => { const k = store.get('recent', [])[0]; if (k != null) openLesson(k); },
+  recent: () => openList(lessonsByKeys(store.get('recent', [])), 'שמעתי לאחרונה', 'עוד לא שמעת שיעורים'),
+  favs: () => openList(lessonsByKeys(store.get('favs', [])), 'שיעורים אהובים', 'עוד אין שיעורים אהובים'),
   prev: () => { S.list.page--; renderList(); },
   next: () => { S.list.page++; renderList(); },
   toggle: () => S.playing ? pause() : play(),
@@ -1242,12 +1488,13 @@ document.addEventListener('click', e => {
   if (d.act) ACT[d.act]?.();
   else if (d.key) pressKey(d.key);
   else if (d.chip) runSearch(d.chip);
-  else if (d.lesson) openLesson(+d.lesson);
+  else if (d.lesson) openLesson(d.lesson);
   else if (d.topic) openList(LESSONS.filter(l => l.topic === +d.topic), TOPICS[d.topic], 'אין עדיין שיעורים בנושא הזה');
   else if (d.rabbiName) openRabbi(d.rabbiName);           // רב ממסך הראשי (לפי שם)
   else if (d.smove) moveHomeRabbi(...d.smove.split(':').map(Number));
   else if (d.sremove) removeHomeRabbi(+d.sremove);
   else if (d.sadd) addHomeRabbi(d.sadd);
+  else if (d.src) setSource(d.src);                      // בחירת מאגר: הכל / יוטיוב / קול הלשון
   else if (d.cc) setCaptions(d.cc);                      // כתוביות: עברית / ספרדית / בלי
   else if (d.rate) setRate(+d.rate);                     // מהירות: לאט / רגיל
   else if (d.rabbi) { const i = +d.rabbi;
@@ -1259,8 +1506,11 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 paintIcons(); buildKeys(); goHome();
 matchMedia('(orientation: portrait)').addEventListener?.('change', () => {
   if ($('home').classList.contains('on')) renderHome();
+  if ($('player').classList.contains('ytmode')) ytSyncCtrlH();
 });
-if (TEST_AUDIO) openLesson(LESSONS.length - 1);
+window.addEventListener('resize', () => { if ($('player').classList.contains('ytmode')) ytSyncCtrlH(); });
+if (YT_TEST) openLesson('yt:' + YT_TEST);
+else if (TEST_AUDIO) openLesson('test:audio');
 </script>
 </body>
 </html>
