@@ -97,13 +97,20 @@
   .caret { width: calc(var(--u)*.45); height: 60%; background: var(--blue); margin-inline-start: calc(var(--u)*.6);
            animation: blink 1s steps(2) infinite; flex: none; }
   @keyframes blink { 50% { opacity: 0; } }
-  .keys { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, 1fr); gap: calc(var(--u)*1.1); }
-  .krow { min-height: 0; display: grid; grid-template-columns: repeat(9, 1fr); gap: calc(var(--u)*1.1); }
-  .krow.last { grid-template-columns: 2fr 2fr 3fr 3fr; }
-  .key { padding: 0; font-size: calc(var(--u)*4.6); line-height: 1; border-radius: calc(var(--u)*1.5); }
-  .key.fn { font-size: calc(var(--u)*2.9); background: #eef3f4; }
+  /* מרכוז המקלדת; כל אות היא ריבוע (aspect-ratio 1) — גדולה וברורה, לרוחב ולאורך */
+  .keys { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .kgrid { display: grid; grid-template-rows: auto auto auto auto; gap: calc(var(--u)*1.3);
+           width: 100%; max-width: calc(var(--u)*66); margin-inline: auto; }
+  .krow { min-height: 0; display: grid; grid-template-columns: repeat(9, 1fr); gap: calc(var(--u)*1.3); }
+  .krow.last { grid-template-columns: 2.3fr 2.3fr 1.8fr 3.6fr; }
+  .key { padding: 0; font-size: calc(var(--u)*4.2); line-height: 1; border-radius: calc(var(--u)*1.6);
+         aspect-ratio: 1 / 1; }                         /* אות = ריבוע */
+  .krow.last .key { aspect-ratio: auto; height: calc(var(--u)*7.5); padding: 0 calc(var(--u)*1);
+         gap: calc(var(--u)*.9); white-space: nowrap; overflow: hidden; }   /* שורת הפעולות — רחבה */
+  .krow.last .key svg { width: 1.1em; height: 1.1em; }
+  .key.fn { font-size: calc(var(--u)*2.4); background: #eef3f4; }
   .key.del { background: #fbe9e6; color: #a5372b; border-color: #ecc4be; }
-  .key.go { font-size: calc(var(--u)*3.4); }
+  .key.go { font-size: calc(var(--u)*2.8); }
 
   /* ---------- דיבור ---------- */
   .center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -206,6 +213,68 @@
   @keyframes invite { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); } 70%, 100% { box-shadow: 0 0 0 calc(var(--u)*3.2) rgba(255, 255, 255, 0); } }
   .hero small { font-size: calc(var(--u)*2.5); }
   button:focus-visible { outline: calc(var(--u)*.4) solid var(--gold); outline-offset: calc(var(--u)*.3); }
+  .dym { display: flex; align-items: center; justify-content: center; gap: calc(var(--u)*1.6);
+         flex-wrap: wrap; font-weight: normal; font-size: calc(var(--u)*3); }
+  .dym button { font-size: calc(var(--u)*3); height: calc(var(--u)*8.5); padding: 0 calc(var(--u)*3); }
+  .dym i { font-size: calc(var(--u)*2.6); }
+  .center .row .big { font-size: calc(var(--u)*3.8); }
+
+  /* ======== מצב לאורך (טלפון / טאבלט מוחזק לאורך) — פריסה אנכית ופרופורציה ======== */
+  @media (orientation: portrait) {
+    :root { --u: min(2.5vw, 1.05vh); }
+    .view { padding: calc(var(--u)*1.6) calc(var(--u)*2.6) calc(var(--u)*2); gap: calc(var(--u)*1.5); }
+
+    .hc { display: flex; flex-direction: column; gap: calc(var(--u)*1.5); }
+    .hc-side { display: flex; flex-direction: column; gap: calc(var(--u)*1.3); }
+    .hero { flex-direction: row; height: calc(var(--u)*13.5); white-space: normal;
+            gap: calc(var(--u)*2.4); font-size: calc(var(--u)*4.6); }
+    .hero .ring { width: calc(var(--u)*9.5); height: calc(var(--u)*9.5); font-size: calc(var(--u)*4.8); animation: none; }
+    .hero small { font-size: calc(var(--u)*2.4); }
+    .write { height: calc(var(--u)*8.5); font-size: calc(var(--u)*3.4); white-space: normal; }
+    .hc-main { display: flex; flex-direction: column; gap: calc(var(--u)*1.4); }
+    .duo { height: calc(var(--u)*12.5); }
+    .spine { font-size: calc(var(--u)*3.2); gap: calc(var(--u)*1.4); padding-inline: calc(var(--u)*2); }
+    .spine span { white-space: normal; }
+    .spine small { white-space: normal; font-size: .5em; }
+    .rab { grid-template-columns: 1fr 1fr; height: calc(var(--u)*23); gap: calc(var(--u)*1.3); }
+    .rab button { font-size: calc(var(--u)*2.7); line-height: 1.12; padding: calc(var(--u)*.6); }
+    .rab i { font-size: calc(var(--u)*2.7); }
+    .trio { height: calc(var(--u)*10); }
+    .trio button { flex-direction: column; justify-content: center; text-align: center;
+                   gap: calc(var(--u)*.6); font-size: calc(var(--u)*2.5); padding: calc(var(--u)*.6); }
+    .trio i { font-size: calc(var(--u)*2.4); }
+    #home > .resume { height: calc(var(--u)*8); font-size: calc(var(--u)*3); }
+
+    .grid { grid-template-columns: 1fr 1fr; }
+    .tile { font-size: calc(var(--u)*3.2); padding-inline: calc(var(--u)*2.6); }
+
+    .lesson { font-size: calc(var(--u)*3.3); }
+    .pager { flex-wrap: wrap; height: auto; }
+
+    .ctrls { grid-template-columns: 1fr 1fr; grid-auto-rows: calc(var(--u)*9.5); height: auto; gap: calc(var(--u)*1.2); }
+    .ctrls button { font-size: calc(var(--u)*2.5); }
+    .ctrls .green { grid-column: 1 / -1; order: -1; font-size: calc(var(--u)*3.4); }
+    aside #pWhat { font-size: calc(var(--u)*4.6); }
+
+    /* כותרת קומפקטית */
+    header { font-size: calc(var(--u)*3); padding: 0 calc(var(--u)*2); gap: calc(var(--u)*.8); }
+    header > svg { display: none; }
+    header button { font-size: calc(var(--u)*2.1); height: calc(var(--u)*5.2); padding: 0 calc(var(--u)*1.5); gap: calc(var(--u)*.6); }
+
+    /* מקלדת לאורך — צמודה למעלה, מפתחות גדולים ככל האפשר */
+    #type { padding-inline: calc(var(--u)*1.6); }
+    .chips { height: calc(var(--u)*6); gap: calc(var(--u)*1); }
+    .chips button { font-size: calc(var(--u)*2.2); padding: 0 calc(var(--u)*.8); }
+    .typed { height: calc(var(--u)*8); font-size: calc(var(--u)*4); }
+    .keys { align-items: flex-start; }
+    .kgrid { max-width: 100%; gap: calc(var(--u)*1); }
+    .krow { gap: calc(var(--u)*1); }
+    .key { font-size: calc(var(--u)*4.4); }
+    .krow.last { grid-template-columns: 2.4fr 2.4fr 1.5fr 3.5fr; }
+    .krow.last .key { height: calc(var(--u)*8); font-size: calc(var(--u)*2); }
+    .krow.last .key svg { display: none; }   /* באורך — טקסט בלבד, שלא ייחתך */
+    .key.go { font-size: calc(var(--u)*2.1); }
+  }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -321,6 +390,7 @@
     border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*1) calc(var(--u)*1.8); font-size: calc(var(--u)*1.7); font-weight: 700; }
   #vfull { top: calc(var(--u)*1.4); }
   #vcc { top: calc(var(--u)*6); }
+  .vidbtn[hidden] { display: none; }
   .vidbtn { display: inline-flex; align-items: center; gap: .4em; margin-top: calc(var(--u)*1.2);
     background: #1f5fd6; color: #fff; border: none; cursor: pointer; align-self: flex-start;
     border-radius: calc(var(--u)*1.1); padding: calc(var(--u)*.9) calc(var(--u)*1.6); font-size: calc(var(--u)*1.7); font-weight: 700; }
@@ -331,17 +401,20 @@
 /* =====================================================================
    נתוני הדגמה – בהמשך יגיעו מהשרת (מסך המשפחה). כאן משנים רבנים, נושאים ושיעורים.
    ===================================================================== */
-const RABBIS = ['הרב זמיר כהן', 'הרב יצחק זילברשטיין', 'הרב יגאל כהן', 'הרב שניר גואטה'];
+const RABBIS = ['הרב ברוך רוזנבלום', 'הרב יצחק זילברשטיין', 'הרב מיכאל לסרי', 'הרב ליאור גלזר',
+               'הרב אלי סטפנסקי', 'הרב אשר וייס', 'הרב זמיר כהן', 'הרב יגאל כהן'];
 const TOPICS = ['פרשת השבוע', 'אמונה וביטחון', 'הלכה יומית', 'מועדי ישראל', 'מוסר ומידות', 'סיפורי צדיקים'];
 // [שם השיעור, רב, נושא, דקות]
 const LESSONS = [
   ['כוחה של תפילה', 0, 1, 42], ['פרשת השבוע לחיים שלנו', 0, 0, 35], ['הלכות שבת בבית', 1, 2, 28],
-  ['איך לחיות בשמחה', 2, 4, 46], ['להתחזק באמונה ובביטחון', 2, 1, 38], ['סיפור מיוחד על גדולי ישראל', 1, 5, 32],
-  ['האור של חנוכה', 3, 3, 40], ['לדון כל אדם לכף זכות', 3, 4, 25], ['ביטחון בהשם בכל מצב', 0, 1, 51],
-  ['סיפורי צדיקים לשולחן שבת', 3, 5, 27], ['הכנה לחג הפסח', 1, 3, 31], ['המסר של פרשת השבוע', 2, 0, 43],
+  ['איך לחיות בשמחה', 2, 4, 46], ['להתחזק באמונה ובביטחון', 3, 1, 38], ['סיפור מיוחד על גדולי ישראל', 1, 5, 32],
+  ['האור של חנוכה', 4, 3, 40], ['לדון כל אדם לכף זכות', 2, 4, 25], ['ביטחון בהשם בכל מצב', 5, 1, 51],
+  ['סיפורי צדיקים לשולחן שבת', 3, 5, 27], ['הכנה לחג הפסח', 1, 3, 31], ['המסר של פרשת השבוע', 0, 0, 43],
+  ['דף יומי · מסכת ברכות', 4, 2, 44], ['חינוך ילדים בדרך התורה', 2, 4, 37], ['הלכות כשרות המטבח', 5, 2, 29],
+  ['שמחת החיים והאמונה', 6, 1, 33], ['מעלת השבת הקדושה', 6, 0, 36], ['תשובה מאהבה', 7, 4, 41],
 ].map(([title, rabbi, topic, minutes], id) => ({ id, title, rabbi, topic, minutes }));
-const FOR_SABA  = [1, 2, 8, 5, 10, 11];     // שיעורים שהמשפחה בחרה לסבא
-const FOR_SAVTA = [0, 3, 9, 7, 4, 6];       // שיעורים שהמשפחה בחרה לסבתא
+const FOR_SABA  = [1, 2, 8, 12, 10, 11];    // שיעורים שהמשפחה בחרה לסבא
+const FOR_SAVTA = [0, 3, 9, 15, 4, 6];      // שיעורים שהמשפחה בחרה לסבתא
 const SUGGEST = ['אמונה', 'שבת', 'תפילה', 'פרשת השבוע'];   // מילות חיפוש מוכנות מעל המקלדת
 const PER_PAGE = 3;
 
@@ -504,18 +577,74 @@ function openChoose(kind) {
 }
 
 /* ===================== חיפוש ורשימות ===================== */
-const norm = s => (s || '').replace(/[֑-ׇ"'״׳.,!?־-]/g, ' ').replace(/\s+/g, ' ').trim();
+/* --- חיפוש חכם: סלחני לשגיאות כתיב, ניקוד, אותיות סופיות ושינויי מילה קטנים --- */
+const STOP = ['הרב', 'רב', 'שיעור', 'שיעורים', 'של', 'על', 'את', 'עם', 'נושא', 'בנושא', 'הרבי'];
+const FIN = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const norm = s => (s || '')
+  .replace(/[\u0591-\u05C7]/g, '')                       // ניקוד וטעמים
+  .replace(/[״׳"'`.,!?;:()\[\]{}־–—\-]/g, ' ')           // פיסוק
+  .replace(/[ךםןףץ]/g, c => FIN[c])                      // אותיות סופיות → רגילות
+  .replace(/\s+/g, ' ').trim();
+const toks = s => norm(s).split(' ').filter(Boolean);
+/* מרחק עריכה (Levenshtein) עד תקרה — מהיר, עוצר כשחורג */
+function near(a, b, max) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  let prev = [...Array(lb + 1).keys()], cur = new Array(lb + 1);
+  for (let i = 1; i <= la; i++) {
+    cur[0] = i; let best = i;
+    for (let j = 1; j <= lb; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c);
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[lb];
+}
+/* ציון התאמה של מילת-חיפוש אחת מול מילה בטקסט (0 = לא מתאים) */
+function wordScore(q, w) {
+  if (!q || !w) return 0;
+  if (w === q) return 6;
+  if (w.startsWith(q) || q.startsWith(w)) return 4;
+  if (w.includes(q) || q.includes(w)) return 3;
+  const max = q.length <= 4 ? 1 : 2;
+  const d = near(q, w, max);
+  return d <= max ? (d === 1 ? 2 : 1) : 0;
+}
+/* כל מילה בחיפוש חייבת להתאים למילה כלשהי בטקסט (סלחני). מחזיר ציון כולל. */
+function matchScore(qWords, hayWords) {
+  let total = 0;
+  for (const q of qWords) {
+    let best = 0;
+    for (const w of hayWords) { const s = wordScore(q, w); if (s > best) best = s; }
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
 function search(q, scope) {
-  const words = norm(q).split(' ').filter(w => w.length > 1 && !['הרב', 'שיעור', 'שיעורים', 'של', 'על'].includes(w));
+  const qWords = toks(q).filter(w => w.length > 1 && !STOP.includes(w));
+  if (!qWords.length) return [];
   const pool = scope == null ? LESSONS : LESSONS.filter(l => l.rabbi === scope);
-  if (!words.length) return [];
   return pool.map(l => {
-    const hay = norm(l.title + ' ' + (RABBIS[l.rabbi] || l.by || '') + ' ' + (TOPICS[l.topic] || ''));
-    return { l, score: words.filter(w => hay.includes(w)).length };
+    const hay = toks((l.title || '') + ' ' + (RABBIS[l.rabbi] || l.by || '') + ' ' + (TOPICS[l.topic] || ''));
+    return { l, score: matchScore(qWords, hay) };
   }).filter(x => x.score).sort((a, b) => b.score - a.score).map(x => x.l);
+}
+/* "אולי התכוונת" — הרב הכי קרוב לשאילתה, גם עם טעות כתיב */
+function suggestRabbi(q) {
+  const qw = toks(q).filter(w => w.length > 1 && !STOP.includes(w));
+  if (!qw.length) return null;
+  let bestIdx = null, bestScore = 0;
+  RABBIS.forEach((r, i) => { const s = matchScore(qw, toks(r)); if (s > bestScore) { bestScore = s; bestIdx = i; } });
+  return bestScore >= 2 ? bestIdx : null;
 }
 function runSearch(q) {
   const sc = S.scope;
+  S.lastQuery = q;
   const title = (sc == null ? '' : RABBIS[sc] + ' · ') + 'חיפוש: ' + q;
   if (khlOn() && sc == null) {                 // בטאבלט: חיפוש אמיתי בכל מאגר קול הלשון
     const st = { items: [], title, emptyMsg: `לא מצאתי שיעורים על «${q}»`, scope: null, page: 0, loading: true };
@@ -559,7 +688,12 @@ function renderList() {
   $('list').style.display = $('pager').style.display = empty ? 'none' : '';
   $('none').style.display = empty ? '' : 'none';
   if (empty) {
-    $('none').innerHTML = `<div>${L.emptyMsg}</div><div class="row">
+    const sug = L.scope == null ? suggestRabbi(S.lastQuery) : null;
+    const dym = sug != null
+      ? `<div class="dym">אולי התכוונת:
+           <button class="blue" data-rabbi="${sug}"><i>${ICO.person}</i>${RABBIS[sug]}</button></div>`
+      : '';
+    $('none').innerHTML = `<div>${L.emptyMsg}</div>${dym}<div class="row">
       <button class="green" data-act="listen">${ICO.mic}חיפוש בדיבור</button>
       <button class="blue" data-act="type-scope">${ICO.search}חיפוש בכתיבה</button></div>`;
     return;
@@ -576,13 +710,13 @@ function renderList() {
 /* ===================== מקלדת ===================== */
 const ROWS = ['אבגדהוזחט', 'יכלמנסעפצ', 'קרשתךםןףץ'];
 function buildKeys() {
-  $('keys').innerHTML = ROWS.map(r => `<div class="krow">${[...r].map(c =>
+  $('keys').innerHTML = `<div class="kgrid">` + ROWS.map(r => `<div class="krow">${[...r].map(c =>
       `<button class="key" data-key="${c}">${c}</button>`).join('')}</div>`).join('') +
     `<div class="krow last">
        <button class="key fn del" data-key="DEL">${ICO.del}מחק אות</button>
        <button class="key fn" data-key="CLR">מחק הכול</button>
        <button class="key fn" data-key=" ">רווח</button>
-       <button class="key go green" data-key="GO">${ICO.search}חפש שיעורים</button></div>`;
+       <button class="key go green" data-key="GO">${ICO.search}חפש שיעורים</button></div></div>`;
   $('chips').innerHTML = SUGGEST.map(t => `<button data-chip="${t}">${t}</button>`).join('');
 }
 function renderTyped() {
@@ -611,17 +745,27 @@ function listenState(on, title, hint, btns = '') {
 }
 const TO_TYPE = `<button class="blue" data-act="type-swap">${ICO.search}חיפוש בכתיבה</button>`;
 const RETRY = `<button class="green" data-act="listen-retry">${ICO.mic}נסה שוב</button>` + TO_TYPE;
+const LISTEN_BTNS = `<button class="green big" data-act="listen-done">${ICO.search}חפש עכשיו</button>`
+  + `<button class="blue" data-act="listen-cancel">${ICO.back}ביטול</button>`;
 function openListen() { go(() => { S.scope = null; startListen(); }); }
+/* סיום הקשבה לפי בקשת המשתמש: מחפשים את מה שנשמע עד כה */
+function listenDone() {
+  const t = (S.heardText || ($('heard').textContent || '').replace(/[«»]/g, '')).trim();
+  stopListen();
+  if (t && $('listen').classList.contains('on')) { H.pop(); runSearch(t); }
+  else back();
+}
 function startListen() {
-  $('heard').textContent = '';
+  $('heard').textContent = ''; S.heardText = '';
   show('listen');
   if (!SR) return listenState(false, 'החיפוש בדיבור לא זמין כאן', 'אפשר לחפש בכתיבה', TO_TYPE);
-  listenState(true, 'אני מקשיב…', 'אמור שם של רב או נושא של שיעור');
+  listenState(true, 'אני מקשיב…', 'דבר, ובסוף לחץ «חפש עכשיו»', LISTEN_BTNS);
   let finalText = '';
   const rec = S.rec = new SR();
   rec.lang = 'he-IL'; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = e => {
     const text = [...e.results].map(r => r[0].transcript).join(' ').trim();
+    S.heardText = text;
     $('heard').textContent = text ? `«${text}»` : '';
     if (e.results[e.results.length - 1].isFinal) finalText = text;
   };
@@ -777,6 +921,8 @@ const ACT = {
   type: () => { S.scope = null; openType(); },
   'type-scope': openType,
   'listen-retry': () => { H.pop(); openListen(); },
+  'listen-done': listenDone,
+  'listen-cancel': back,
   'type-swap': () => { H.pop(); S.scope = null; openType(); },
   rabbis: () => openChoose('rabbi'),
   topics: () => openChoose('topic'),
