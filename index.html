@@ -114,14 +114,22 @@
 
   /* ---------- דיבור ---------- */
   .center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: calc(var(--u)*2.2); text-align: center; }
-  .pulse { width: calc(var(--u)*13); height: calc(var(--u)*13); border-radius: 50%; display: grid; place-items: center;
-           background: var(--green); color: #fff; font-size: calc(var(--u)*5.2); flex: none; margin-top: calc(var(--u)*1.2);
+            gap: calc(var(--u)*2.4); text-align: center; }
+  .microw { flex: none; display: flex; align-items: center; gap: calc(var(--u)*2); }
+  .pulse { width: calc(var(--u)*9); height: calc(var(--u)*9); border-radius: 50%; display: grid; place-items: center;
+           background: var(--green); color: #fff; font-size: calc(var(--u)*3.8); flex: none;
            animation: pulse 1.6s ease-out infinite; }
   .pulse.off { animation: none; background: #b5bcbd; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(23, 100, 83, .4); } 100% { box-shadow: 0 0 0 calc(var(--u)*2.4) rgba(23, 100, 83, 0); } }
-  .center p { margin: 0; font-weight: normal; font-size: calc(var(--u)*3); }
-  .heard { min-height: 1.3em; font-size: calc(var(--u)*4.2); color: var(--ic2-fg); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(23, 100, 83, .4); } 100% { box-shadow: 0 0 0 calc(var(--u)*2) rgba(23, 100, 83, 0); } }
+  .vstatus { font-size: calc(var(--u)*3.4); font-weight: 800; color: var(--ink); }
+  .center p { margin: 0; font-weight: normal; font-size: calc(var(--u)*2.6); color: #5a6b74; }
+  /* תיבת הטקסט החי — גדולה, ברורה ובולטת */
+  .vheard { width: min(86%, calc(var(--u)*72)); min-height: calc(var(--u)*8); display: flex; align-items: center;
+            justify-content: center; text-align: center; font-size: calc(var(--u)*5.2); font-weight: 800; line-height: 1.2;
+            color: var(--ink); background: #fff; border: calc(var(--u)*.2) solid rgba(16,38,61,.2);
+            border-radius: calc(var(--u)*2); padding: calc(var(--u)*1.8) calc(var(--u)*2.6);
+            box-shadow: 0 calc(var(--u)*.5) calc(var(--u)*1.4) rgba(16,38,61,.06); }
+  .vheard:empty::before { content: "מה שתגיד יופיע כאן, גדול וברור"; color: #9aa3ab; font-weight: 700; font-size: calc(var(--u)*3); }
 
   /* ---------- נגן ---------- */
   aside { flex: 1; min-height: 0; background: #14364a; color: #fff; border-radius: calc(var(--u)*2.4);
@@ -412,10 +420,12 @@
   <section class="view" id="listen">
     <h1>חיפוש בדיבור</h1>
     <div class="center">
-      <div class="pulse" id="pulse"><span data-ico="mic"></span></div>
-      <div id="listenTitle">אני מקשיב…</div>
+      <div class="microw">
+        <div class="pulse" id="pulse"><span data-ico="mic"></span></div>
+        <div class="vstatus" id="listenTitle">אני מקשיב…</div>
+      </div>
+      <div class="vheard" id="heard"></div>
       <p id="listenHint"></p>
-      <div class="heard" id="heard"></div>
       <div class="row" id="listenBtns"></div>
     </div>
   </section>
@@ -989,13 +999,34 @@ const TO_TYPE = `<button class="blue" data-act="type-swap">${ICO.search}חיפו
 const RETRY = `<button class="green" data-act="listen-retry">${ICO.mic}נסה שוב</button>` + TO_TYPE;
 const LISTEN_BTNS = `<button class="green big" data-act="listen-done">${ICO.search}חפש עכשיו</button>`
   + `<button class="blue" data-act="listen-cancel">${ICO.back}ביטול</button>`;
+/* אחרי שסיימנו לשמוע — מראים את הטקסט גדול, ומאפשרים לחפש / לתקן / לדבר שוב */
+const READY_BTNS = `<button class="green big" data-act="listen-done">${ICO.search}חפש עכשיו</button>`
+  + `<button class="blue" data-act="listen-edit">${ICO.search}תקן את הטקסט</button>`
+  + `<button data-act="listen-retry">${ICO.mic}דבר שוב</button>`;
 function openListen() { go(() => { S.scope = null; startListen(); }); }
+/* הצגת מה שנשמע, גדול וברור, עם אפשרות לחפש או לתקן */
+function listenReady(t) {
+  t = (t || '').trim();
+  S.heardText = t;
+  $('heard').textContent = t;
+  if (t) listenState(false, 'זה מה ששמעתי:', 'אפשר לחפש, לתקן את הטקסט, או לדבר שוב', READY_BTNS);
+  else   listenState(false, 'לא שמעתי כלום', 'אפשר לדבר שוב או לחפש בכתיבה', RETRY);
+}
 /* סיום הקשבה לפי בקשת המשתמש: מחפשים את מה שנשמע עד כה */
 function listenDone() {
   const t = (S.heardText || ($('heard').textContent || '').replace(/[«»]/g, '')).trim();
   stopListen();
   if (t && $('listen').classList.contains('on')) { H.pop(); runSearch(t); }
   else back();
+}
+/* תיקון ידני לפני החיפוש — פותח את המקלדת עם הטקסט שנשמע */
+function editHeard() {
+  const t = (S.heardText || ($('heard').textContent || '').replace(/[«»]/g, '')).trim();
+  stopListen();
+  if (!$('listen').classList.contains('on')) return;
+  H.pop();                                   // מוציאים את מסך ההקשבה מההיסטוריה
+  S.scope = null; S.typeMode = 'search';
+  go(() => { S.typed = t; renderTyped(); show('type'); });
 }
 const nativeVoice = () => !!(window.SabaNative && window.SabaNative.startVoice);
 /* תוצאות הדיבור המקומי של אנדרואיד מגיעות לכאן */
@@ -1004,11 +1035,8 @@ window.onVoice = res => {
   const type = res && res.type;
   if (type === 'partial' || type === 'final') {
     const t = (res.text || '').trim();
-    if (t) { S.heardText = t; $('heard').textContent = `«${t}»`; }
-    if (type === 'final') {
-      if (t) setTimeout(() => { if ($('listen').classList.contains('on')) { H.pop(); runSearch(t); } }, 400);
-      else listenState(false, 'לא שמעתי כלום', 'אפשר לנסות שוב', RETRY);
-    }
+    if (type === 'partial') { if (t) { S.heardText = t; $('heard').textContent = t; } }
+    else listenReady(t);                                // final — עוצרים ומראים גדול, בלי לחפש לבד
   } else if (type === 'error') {
     const m = res.error === 'permission' ? 'אין הרשאה למיקרופון'
             : res.error === 'unavailable' ? 'הדיבור לא זמין במכשיר הזה'
@@ -1034,15 +1062,14 @@ function startListen() {
   rec.onresult = e => {
     const text = [...e.results].map(r => r[0].transcript).join(' ').trim();
     S.heardText = text;
-    $('heard').textContent = text ? `«${text}»` : '';
+    $('heard').textContent = text;
     if (e.results[e.results.length - 1].isFinal) finalText = text;
   };
   rec.onerror = e => { if (S.rec !== rec) return; S.rec = null;
     listenState(false, e.error === 'not-allowed' ? 'אין הרשאה למיקרופון' : 'לא הצלחתי לשמוע', 'אפשר לנסות שוב', RETRY); };
   rec.onend = () => { if (S.rec !== rec) return; S.rec = null;
-    if (!finalText) return listenState(false, 'לא שמעתי כלום', 'אפשר לנסות שוב', RETRY);
-    setTimeout(() => { if (!$('listen').classList.contains('on')) return;
-      H.pop(); runSearch(finalText); }, 600); };   // מסך ההקשבה לא נשאר בערימה
+    if (!$('listen').classList.contains('on')) return;
+    listenReady(finalText || S.heardText);  };    // עוצרים ומראים גדול, המשתמש בוחר לחפש או לתקן
   try { rec.start(); } catch { S.rec = null; listenState(false, 'לא הצלחתי להפעיל מיקרופון', 'אפשר לנסות שוב', RETRY); }
 }
 function stopListen() {
@@ -1181,6 +1208,7 @@ const ACT = {
   'type-scope': () => openType(),
   'listen-retry': () => { H.pop(); openListen(); },
   'listen-done': listenDone,
+  'listen-edit': editHeard,
   'listen-cancel': back,
   'type-swap': () => { H.pop(); S.scope = null; openType(); },
   rabbis: () => openChoose('rabbi'),
